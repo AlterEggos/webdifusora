@@ -1,0 +1,166 @@
+{
+  "_leia": "Lista de projetos do portfólio. quem: f = Felipe, v = Victor, fv = os dois. tipo: site, aplicativo, sistema ou jogo. url: endereço público; deixe null se não houver. capturar: false quando não dá para tirar retrato do site (aí use telaFixa com uma imagem já existente). Depois de mexer aqui, rode `npm run capturar -- <slug>` (só o que mudou) e `npm run montar`. esconder: lista de seletores CSS que somem só na hora do retrato (avisos flutuantes, por exemplo).",
+  "projetos": [
+    {
+      "slug": "videodifusora",
+      "nome": "Videodifusora",
+      "tipo": "site",
+      "quem": "fv",
+      "url": "https://www.videodifusora.com.br",
+      "oque": "Site do estúdio de projeção mapeada em grande escala, com navegação em 3D e galeria de projetos."
+    },
+    {
+      "slug": "projetemos",
+      "nome": "Rede Projetemos",
+      "tipo": "site",
+      "quem": "fv",
+      "url": "https://www.projetemos.org",
+      "oque": "Site da Rede Nacional de Projecionistas Livres, com galeria de projeções, envio de artes e cadastro na rede.",
+      "esconder": [
+        ".aviso-home"
+      ]
+    },
+    {
+      "slug": "instituto-veadeiros",
+      "nome": "Instituto Veadeiros",
+      "tipo": "site",
+      "quem": "v",
+      "url": "https://www.institutoveadeiros.com.br",
+      "oque": "Site do instituto que atua a partir da Chapada dos Veadeiros, em quatro idiomas, com painel próprio para a equipe publicar notícias e formulários de parceria."
+    },
+    {
+      "slug": "aquanta",
+      "nome": "Aquanta",
+      "tipo": "site",
+      "quem": "v",
+      "url": "https://aquanta.com.br",
+      "oque": "Site da empresa que estrutura e opera créditos hídricos no Brasil. Saiu do WordPress e virou um site estático, leve e fácil de hospedar."
+    },
+    {
+      "slug": "consulta-mbch-br",
+      "nome": "Consulta MBCH-BR",
+      "curto": "Consulta MBCH-BR",
+      "tipo": "site",
+      "quem": "v",
+      "url": "https://mchbr.com.br",
+      "oque": "Portal da consulta pública sobre a Metodologia Brasileira de Créditos Hídricos, do Instituto Veadeiros, em português, inglês e espanhol, com os documentos e o arquivo da consulta nacional."
+    },
+    {
+      "slug": "furmiga-dub",
+      "nome": "Furmiga Dub & Seu Bando",
+      "curto": "Furmiga Dub",
+      "tipo": "site",
+      "quem": "fv",
+      "url": "https://furmigadub.com",
+      "oque": "Site do grupo de João Pessoa, com vídeos ao vivo, lançamentos, agenda de shows e o SoundCloud tocando direto da página."
+    },
+    {
+      "slug": "projecionista",
+      "nome": "Projecionista",
+      "tipo": "aplicativo",
+      "quem": "f",
+      "url": "https://projecionista.vercel.app",
+      "oque": "Mapeamento de vídeo direto no navegador. Camadas de texto, imagem, vídeo e câmera, com malha para ajustar a projeção em qualquer superfície."
+    },
+    {
+      "slug": "oleiro",
+      "nome": "Oleiro",
+      "tipo": "aplicativo",
+      "quem": "f",
+      "url": "https://oleiro.app",
+      "oque": "Editor de jarros para impressão 3D. Você desenha a silhueta, vê o modelo em 3D e exporta o arquivo pronto para imprimir."
+    },
+    {
+      "slug": "vovo-sou-eu",
+      "nome": "Vovó, Sou Eu",
+      "tipo": "jogo",
+      "quem": "f",
+      "url": "https://vovosoueu.app",
+      "oque": "Jogo 8-bit sobre cuidado e cannabis medicinal. A avó esqueceu o nome do neto e o jogador cuida dela."
+    },
+    {
+      "slug": "eduardo-suplicy",
+      "nome": "Eduardo Suplicy",
+      "tipo": "site",
+      "quem": "v",
+      "url": "https://www.suplicydeputado.com.br",
+      "oque": "Site de Eduardo Suplicy, deputado estadual de São Paulo, feito para a campanha de 2026, com propostas, notícias, filtro de foto e moldura para as redes."
+    },
+    {
+      "slug": "carmen-silva",
+      "nome": "Carmen Silva",
+      "tipo": "site",
+      "quem": "v",
+      "url": "https://www.carmensilva.com.br",
+      "oque": "Site da campanha de Carmen Silva, fundadora do Movimento Sem-Teto do Centro, a deputada estadual por São Paulo em 2026."
+    },
+    {
+      "slug": "macarrao",
+      "nome": "Macarrão 1326",
+      "tipo": "site",
+      "quem": "v",
+      "url": "https://macarrao1326.com.br",
+      "oque": "Site da campanha de Macarrão a deputado federal por São Paulo em 2026. Um protótipo de 26 MB virou um site leve, pronto para hospedagem compartilhada."
+    },
+    {
+      "slug": "global-eco-alliance",
+      "nome": "Global Eco Alliance",
+      "curto": "Global Eco",
+      "tipo": "sistema",
+      "quem": "v",
+      "url": "https://global-eco-alliance.vercel.app",
+      "oque": "Mapa interativo do mercado de carbono global, com o status dos sistemas de comércio de emissões, as NDCs e os indicadores climáticos de cada país."
+    },
+    {
+      "slug": "senado-2026",
+      "nome": "Senado 2026",
+      "tipo": "sistema",
+      "quem": "f",
+      "url": "https://senado-2026-two.vercel.app",
+      "oque": "Projeção do Senado depois de 2026, estado por estado, com a chance de cada nome e o desenho das 81 cadeiras."
+    },
+    {
+      "slug": "amigos-ubuntu",
+      "nome": "Amigos Ubuntu",
+      "tipo": "site",
+      "quem": "f",
+      "url": "https://amigos-ubuntu.vercel.app",
+      "oque": "Site da associação que atua há 23 anos no Parque Guarani, na Zona Leste de São Paulo."
+    },
+    {
+      "slug": "fdmeme",
+      "nome": "FDmeme",
+      "tipo": "site",
+      "quem": "fv",
+      "url": "https://fdmeme.org",
+      "oque": "Mural de memes: a pessoa manda o seu, a moderação aprova e ele entra no feed."
+    },
+    {
+      "slug": "ascii-cam",
+      "nome": "ASCII Cam",
+      "tipo": "aplicativo",
+      "quem": "f",
+      "url": "https://ascii-cam-tawny.vercel.app",
+      "oque": "Filtro de câmera em tempo real que transforma a imagem em arte ASCII. Roda inteiro no aparelho, sem enviar nada."
+    },
+    {
+      "slug": "quantos-dias",
+      "nome": "Quantos Dias",
+      "tipo": "site",
+      "quem": "f",
+      "url": "https://quantosdias.org",
+      "oque": "Contagem regressiva em tela cheia para o segundo turno de 2026."
+    },
+    {
+      "slug": "velocimetro",
+      "nome": "Velocímetro Projetemos",
+      "curto": "Velocímetro",
+      "tipo": "sistema",
+      "quem": "f",
+      "url": null,
+      "capturar": false,
+      "telaFixa": "../img/telas/velocimetro.jpg",
+      "oque": "Painel interno que mede o arranque dos posts de Instagram com dados puxados ao vivo."
+    }
+  ]
+}
