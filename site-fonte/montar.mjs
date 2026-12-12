@@ -33,7 +33,10 @@ fs.copyFileSync('../img/logo-webdifusora.svg', path.join(SITE, 'assets/logo-webd
 fs.copyFileSync('../img/favicon.svg', path.join(SITE, 'favicon.svg'));
 
 // ---------- dados prontos para os moldes ----------
-const lista = projetos.map((p) => {
+// Endereço provisório da Vercel (*.vercel.app) não entra: fica com cara de site inacabado.
+const provisorio = (u) => /\.vercel\.app(\/|$)/i.test(u || '');
+for (const p of projetos) if (provisorio(p.url)) avisos.push(`fora do portfólio: ${p.slug} está num endereço .vercel.app`);
+const lista = projetos.filter((p) => !provisorio(p.url)).map((p) => {
   const cap = capturas[p.slug];
   if (!cap) avisos.push(`sem retrato: ${p.slug} (rode npm run capturar -- ${p.slug})`);
   return { ...p, curto: p.curto || p.nome, cap, dom: p.url ? dominio(p.url) : null };
@@ -98,7 +101,8 @@ async function derivado(de, para, largura, alturaMax) {
 for (const p of lista) {
   const dir = path.join(SITE, 'capturas', p.slug);
   Object.assign(p, await coresDe(p.slug), p.cores || {});
-  p.palco = await derivado(path.join(dir, 'desktop.webp'), path.join(dir, 'palco.webp'), 1200, 4800);
+  p.mural = await derivado(path.join(dir, 'desktop.webp'), path.join(dir, 'mural.webp'), 720, 2880);
+  fs.rmSync(path.join(dir, 'palco.webp'), { force: true });
   p.palcoCel = await derivado(path.join(dir, 'mobile.webp'), path.join(dir, 'palco-cel.webp'), 420, 5600);
 }
 fs.writeFileSync(path.join(SITE, 'assets/site.css'), fs.readFileSync('estilo.css', 'utf8')
@@ -210,32 +214,20 @@ function paredeHtml() {
         <div class="parede" aria-hidden="true">
           ${escolhidos.map((p, i) => `<div class="tel"><img src="capturas/${p.slug}/palco-cel.webp" width="${p.palcoCel.w}" height="${p.palcoCel.h}" alt=""${i === 1 ? ' fetchpriority="high"' : ''} decoding="async"></div>`).join('\n          ')}
         </div>
-        <button class="pausa" type="button" hidden>Pausar a rolagem dos sites</button>
+        <button class="pausa" type="button" aria-label="Pausar a rolagem dos sites" title="Pausar a rolagem dos sites" hidden><svg class="icone-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="icone-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.7.7 0 0 0 1.06.6l7.6-4.8a.7.7 0 0 0 0-1.2l-7.6-4.8A.7.7 0 0 0 5 3.2Z"/></svg></button>
       </div>`;
 }
 
-// Cada projeto numa vitrine: a janela do computador e o celular rolam o site enquanto a página desce.
-function palcoHtml(p) {
-  const pagina = `projetos/${p.slug}/`;
-  const tela = (arq, d) => `<div class="visor"><img data-pan src="capturas/${p.slug}/${arq}" width="${d.w}" height="${d.h}" alt="" loading="lazy" decoding="async"></div>`;
-  const cena = p.palco ? `<a class="palco-cena" href="${pagina}" tabindex="-1" aria-hidden="true">
-          <div class="janela comp">${barraHtml(p, false)}${tela('palco.webp', p.palco)}</div>
-          ${p.palcoCel ? `<div class="tel">${tela('palco-cel.webp', p.palcoCel)}</div>` : ''}
-        </a>` : '';
-  return `    <article class="palco p-${p.slug}" id="${p.slug}" data-luz aria-labelledby="t-${p.slug}">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-${p.slug}"><a href="${pagina}">${esc(p.nome)}</a></h3>
+// Mural: todos os projetos de uma vez, em colunas desencontradas. O site rola dentro de cada janela enquanto a página desce.
+function pecaHtml(p) {
+  const tela = p.mural ? `<div class="visor"><img draggable="false" src="capturas/${p.slug}/mural.webp" width="${p.mural.w}" height="${p.mural.h}" alt="" loading="lazy" decoding="async"></div>` : '<div class="visor"></div>';
+  return `      <li class="peca p-${p.slug}" id="${p.slug}">
+        <a href="projetos/${p.slug}/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">${p.dom ? esc(p.dom) : 'uso interno'}</span></div>${tela}</div>
+          <h3>${esc(p.nome)}</h3>
           <p class="rotulo">${esc(p.rotulo || TIPOS[p.tipo][0])}</p>
-          <p class="oque">${esc(p.oque)}</p>
-          <ul class="acoes">
-            <li><a class="botao" href="${pagina}">Ver o projeto<span class="so-leitor"> ${esc(p.nome)}</span></a></li>
-            ${p.url ? `<li><a class="link-fora" href="${p.url}" ${ABRE_FORA}>${esc(p.dom)}${SETA}<span class="so-leitor"> (abre em outra aba)</span></a></li>` : ''}
-          </ul>
-        </div>
-        ${cena}
-      </div>
-    </article>`;
+        </a>
+      </li>`;
 }
 
 const descricaoSite = 'Portfólio da Webdifusora: sites, aplicativos e sistemas para instituições, campanhas, artistas e movimentos. Veja alguns dos nossos projetos.';
@@ -243,7 +235,7 @@ const index = `${cabecaHtml({ titulo: 'Webdifusora: sites, aplicativos e sistema
 <body>
 ${topoHtml('', '')}
 <main id="conteudo">
-  <section class="abertura" data-luz>
+  <section class="abertura">
     <div class="miolo">
       <div class="abertura-texto">
         <h1>${esc(config.abertura.titulo)}</h1>
@@ -257,17 +249,20 @@ ${topoHtml('', '')}
     </div>
   </section>
 
-  <section id="projetos" aria-labelledby="t-projetos">
-    <div class="secao-topo" data-luz>
-      <div class="miolo">
+  <section class="projetos" id="projetos" aria-labelledby="t-projetos">
+    <div class="roda">
+      <div class="miolo roda-centro">
         <h2 id="t-projetos">Veja alguns dos nossos projetos</h2>
         <p class="apoio">Abra um projeto para ver a página inicial inteira, no computador e no celular.</p>
       </div>
+      <ul class="mural">
+${lista.map(pecaHtml).join('\n')}
+      </ul>
     </div>
-${lista.map(palcoHtml).join('\n')}
+    <div class="roda-pe"><p class="dica-roda">Arraste para girar. Clique num site para ver a página inicial inteira.</p><button class="pausa pausa-roda" type="button" aria-label="Pausar a roda de projetos" title="Pausar a roda de projetos" hidden><svg class="icone-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="icone-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.7.7 0 0 0 1.06.6l7.6-4.8a.7.7 0 0 0 0-1.2l-7.6-4.8A.7.7 0 0 0 5 3.2Z"/></svg></button></div>
   </section>
 
-  <section class="secao" id="servicos" data-luz aria-labelledby="t-servicos">
+  <section class="secao" id="servicos" aria-labelledby="t-servicos">
     <div class="miolo">
       <h2 id="t-servicos">O que fazemos</h2>
       <p class="apoio">Do primeiro desenho à publicação, e a manutenção depois que o site está no ar.</p>
@@ -277,7 +272,7 @@ ${lista.map(palcoHtml).join('\n')}
     </div>
   </section>
 
-  <section class="secao contato" id="contato" data-luz aria-labelledby="t-contato">
+  <section class="secao contato" id="contato" aria-labelledby="t-contato">
     <div class="miolo">
       <h2 id="t-contato">Tem um projeto em mente? Fale com a gente.</h2>
       <p class="apoio">Conte o que você precisa. A gente responde com uma proposta e um prazo.</p>

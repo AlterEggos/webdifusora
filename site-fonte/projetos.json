@@ -2,15 +2,6 @@
   "_leia": "Lista de projetos do portfólio. rotulo: a linha curta que aparece embaixo do nome (de quem é o site). quem: f = Felipe, v = Victor, fv = os dois (não aparece no site, fica só de registro). tipo: site, aplicativo, sistema ou jogo. url: endereço público; deixe null se não houver. capturar: false quando não dá para tirar retrato do site (aí use telaFixa com uma imagem já existente). Depois de mexer aqui, rode `npm run capturar -- <slug>` (só o que mudou) e `npm run montar`. esconder: lista de seletores CSS que somem só na hora do retrato (avisos flutuantes, por exemplo).",
   "projetos": [
     {
-      "slug": "videodifusora",
-      "nome": "Videodifusora",
-      "tipo": "site",
-      "quem": "fv",
-      "url": "https://videodifusora-site.vercel.app",
-      "oque": "O site anterior do estúdio de projeção mapeada em grande escala, com navegação em 3D e galeria de projetos. Continua no ar num endereço próprio.",
-      "rotulo": "Estúdio de projeção mapeada"
-    },
-    {
       "slug": "projetemos",
       "nome": "Rede Projetemos",
       "tipo": "site",

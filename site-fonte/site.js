@@ -13,28 +13,134 @@
 
   // Abertura: os celulares rolam os sites sozinhos, então há um botão para parar.
   const parede = document.querySelector('.parede');
-  const pausa = document.querySelector('.pausa');
+  const pausa = document.querySelector('.parede-bloco .pausa');
   if (parede && pausa && anima) {
     pausa.hidden = false;
     pausa.addEventListener('click', () => {
       const parada = parede.classList.toggle('parada');
-      pausa.textContent = parada ? 'Continuar a rolagem dos sites' : 'Pausar a rolagem dos sites';
+      const nome = parada ? 'Continuar a rolagem dos sites' : 'Pausar a rolagem dos sites';
+      pausa.toggleAttribute('data-parada', parada);
+      pausa.setAttribute('aria-label', nome);
+      pausa.title = nome;
     });
   }
 
-  // Luz: o fundo toma a cor do projeto que está no meio da tela.
-  const comLuz = document.querySelectorAll('[data-luz]');
-  if (comLuz.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((itens) => {
-      for (const it of itens) {
-        if (it.isIntersecting) document.body.style.setProperty('--luz', getComputedStyle(it.target).getPropertyValue('--luz-p').trim() || 'var(--papel)');
+  // Roda de projetos: giram sozinhos em volta do título, giram mais com a rolagem e podem ser arrastados.
+  // O site que está na frente pinta o fundo da página com a sua cor.
+  const roda = document.querySelector('.roda');
+  if (roda && anima) {
+    const itens = [...roda.querySelectorAll('.peca')];
+    const pausaRoda = document.querySelector('.pausa-roda');
+    const POR_SEGUNDO = 360 / 52;
+    let angulo = 0, vel = 0, alvo = null, parada = false, sobre = false, visivel = false, rodando = false;
+    let ultimo = 0, ultimoY = scrollY, arrasto = null, acabouDeArrastar = false, frenteAtual = null, luzLigada = false;
+    let g = {};
+
+    const medirRoda = () => {
+      const r = roda.getBoundingClientRect();
+      const estreito = r.width < 760;
+      g = estreito
+        ? { cy: r.height * 0.58, rx: r.width * 0.5, ry: 70, rz: 380, p: 1500, lado: 190 }
+        : { cy: r.height * 0.38, rx: Math.min(520, r.width / 2 - 220), ry: 190, rz: 520, p: 1500, lado: r.width < 1100 ? 220 : 260 };
+      roda.style.setProperty('--cy', `${Math.round(g.cy)}px`);
+      roda.style.setProperty('--lado', `${g.lado}px`);
+    };
+
+    const desenhar = () => {
+      let frente = null, maiorZ = -Infinity;
+      itens.forEach((el, i) => {
+        const t = ((angulo + (i * 360) / itens.length) * Math.PI) / 180;
+        const c = Math.cos(t), z = c * g.rz, s = g.p / (g.p - z);
+        el.style.transform = `translate(-50%, -50%) translate(${(Math.sin(t) * g.rx * s).toFixed(1)}px, ${(c * g.ry * s).toFixed(1)}px) scale(${s.toFixed(3)})`;
+        el.style.opacity = (0.14 + 0.86 * ((c + 1) / 2) ** 1.6).toFixed(3);
+        el.style.setProperty('--f', Math.max(0, c).toFixed(3)); // 0 atrás e nas laterais, 1 bem na frente
+        el.style.zIndex = z > 0 ? 3 : 1;
+        if (z > maiorZ) { maiorZ = z; frente = el; }
+      });
+      const r = roda.getBoundingClientRect();
+      const noMeio = r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
+      if (noMeio && frente !== frenteAtual) {
+        frenteAtual = frente;
+        document.body.style.setProperty('--luz', getComputedStyle(frente).getPropertyValue('--luz-p').trim());
+        luzLigada = true;
+      } else if (!noMeio && luzLigada) {
+        document.body.style.removeProperty('--luz');
+        luzLigada = false;
+        frenteAtual = null;
       }
-    }, { rootMargin: '-50% 0px -50% 0px' });
-    comLuz.forEach((el) => io.observe(el));
+    };
+
+    const tique = (agora) => {
+      const dt = Math.min(0.05, (agora - (ultimo || agora)) / 1000);
+      ultimo = agora;
+      if (alvo !== null) {
+        angulo += ((((alvo - angulo) % 360) + 540) % 360 - 180) * Math.min(1, dt * 6);
+      } else if (!arrasto) {
+        if (Math.abs(vel) > 0.5) { angulo += vel * dt; vel *= 0.04 ** dt; } else vel = 0;
+        if (!parada && !sobre) angulo += POR_SEGUNDO * dt;
+      }
+      desenhar();
+      if (visivel) requestAnimationFrame(tique);
+      else { rodando = false; ultimo = 0; }
+    };
+    const liga = () => { if (!rodando) { rodando = true; requestAnimationFrame(tique); } };
+
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) liga(); }).observe(roda);
+    addEventListener('scroll', () => { if (visivel) angulo += (scrollY - ultimoY) * 0.12; ultimoY = scrollY; }, { passive: true });
+    addEventListener('resize', () => { medirRoda(); desenhar(); });
+
+    // Arrastar para girar (na horizontal; na vertical a página rola normalmente).
+    roda.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      arrasto = { x: e.clientX, a: angulo, moveu: false, ultX: e.clientX, ultT: performance.now(), id: e.pointerId };
+      vel = 0;
+    });
+    roda.addEventListener('pointermove', (e) => {
+      if (!arrasto || e.pointerId !== arrasto.id) return;
+      const dx = e.clientX - arrasto.x;
+      if (!arrasto.moveu && Math.abs(dx) > 6) { arrasto.moveu = true; roda.setPointerCapture(e.pointerId); roda.classList.add('arrastando'); }
+      if (arrasto.moveu) {
+        const agora = performance.now();
+        vel = ((e.clientX - arrasto.ultX) * 0.25) / Math.max(0.008, (agora - arrasto.ultT) / 1000);
+        arrasto.ultX = e.clientX; arrasto.ultT = agora;
+        angulo = arrasto.a + dx * 0.25;
+      }
+    });
+    const solta = () => {
+      if (!arrasto) return;
+      acabouDeArrastar = arrasto.moveu;
+      if (!arrasto.moveu) vel = 0;
+      vel = Math.max(-400, Math.min(400, vel));
+      arrasto = null;
+      roda.classList.remove('arrastando');
+    };
+    roda.addEventListener('pointerup', solta);
+    roda.addEventListener('pointercancel', solta);
+    roda.addEventListener('click', (e) => { if (acabouDeArrastar) { e.preventDefault(); acabouDeArrastar = false; } }, true);
+
+    // Com o mouse em cima de um site, a roda espera; com o teclado, o site focado vem para a frente.
+    roda.addEventListener('pointerover', (e) => { sobre = !!e.target.closest('.peca'); });
+    roda.addEventListener('pointerleave', () => { sobre = false; });
+    roda.addEventListener('focusin', (e) => {
+      const i = itens.indexOf(e.target.closest('.peca'));
+      if (i >= 0) { alvo = (-i * 360) / itens.length; liga(); }
+    });
+    roda.addEventListener('focusout', (e) => { if (!roda.contains(e.relatedTarget)) alvo = null; });
+
+    if (pausaRoda) {
+      pausaRoda.hidden = false;
+      pausaRoda.addEventListener('click', () => {
+        parada = !parada;
+        const nome = parada ? 'Continuar a roda de projetos' : 'Pausar a roda de projetos';
+        pausaRoda.toggleAttribute('data-parada', parada);
+        pausaRoda.setAttribute('aria-label', nome);
+        pausaRoda.title = nome;
+      });
+    }
+    medirRoda();
+    desenhar();
   }
 
-  // O site desce dentro de cada janela conforme a página rola.
-  const palcos = [...document.querySelectorAll('.palco')].map((el) => ({ el, imgs: [...el.querySelectorAll('img[data-pan]')] }));
   const trilho = document.querySelector('.trilho');
   const fixo = trilho?.querySelector('.trilho-fixo');
   const imgsTrilho = trilho ? [...trilho.querySelectorAll('img[data-pan]')] : [];
@@ -61,14 +167,6 @@
 
   function quadro() {
     const vh = innerHeight;
-    for (const { el, imgs } of palcos) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) continue;
-      el.style.setProperty('--e', limita((vh - r.top) / (vh * 0.6)).toFixed(3));
-      const passo = limita((vh - r.top) / (vh + r.height));
-      const t = suave(limita((passo - 0.12) / 0.76));
-      for (const img of imgs) move(img, t);
-    }
     if (trilho && curso) {
       const t = limita(-trilho.getBoundingClientRect().top / curso);
       trilho.style.setProperty('--prog', t.toFixed(4));

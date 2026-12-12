@@ -12,7 +12,7 @@
 <meta property="og:description" content="Portfólio da Webdifusora: sites, aplicativos e sistemas para instituições, campanhas, artistas e movimentos. Veja alguns dos nossos projetos.">
 <link rel="canonical" href="https://www.videodifusora.com.br/">
 <meta property="og:url" content="https://www.videodifusora.com.br/">
-<meta property="og:image" content="https://www.videodifusora.com.br/capturas/videodifusora/card.webp">
+<meta property="og:image" content="https://www.videodifusora.com.br/capturas/projetemos/card.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -35,7 +35,7 @@
   </div>
 </header>
 <main id="conteudo">
-  <section class="abertura" data-luz>
+  <section class="abertura">
     <div class="miolo">
       <div class="abertura-texto">
         <h1>Sites, aplicativos e sistemas para instituições, campanhas, artistas e movimentos.</h1>
@@ -51,174 +51,80 @@
           <div class="tel"><img src="capturas/furmiga-dub/palco-cel.webp" width="420" height="5600" alt="" fetchpriority="high" decoding="async"></div>
           <div class="tel"><img src="capturas/instituto-veadeiros/palco-cel.webp" width="420" height="5600" alt="" decoding="async"></div>
         </div>
-        <button class="pausa" type="button" hidden>Pausar a rolagem dos sites</button>
+        <button class="pausa" type="button" aria-label="Pausar a rolagem dos sites" title="Pausar a rolagem dos sites" hidden><svg class="icone-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="icone-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.7.7 0 0 0 1.06.6l7.6-4.8a.7.7 0 0 0 0-1.2l-7.6-4.8A.7.7 0 0 0 5 3.2Z"/></svg></button>
       </div>
     </div>
   </section>
 
-  <section id="projetos" aria-labelledby="t-projetos">
-    <div class="secao-topo" data-luz>
-      <div class="miolo">
+  <section class="projetos" id="projetos" aria-labelledby="t-projetos">
+    <div class="roda">
+      <div class="miolo roda-centro">
         <h2 id="t-projetos">Veja alguns dos nossos projetos</h2>
         <p class="apoio">Abra um projeto para ver a página inicial inteira, no computador e no celular.</p>
       </div>
-    </div>
-    <article class="palco p-videodifusora" id="videodifusora" data-luz aria-labelledby="t-videodifusora">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-videodifusora"><a href="projetos/videodifusora/">Videodifusora</a></h3>
-          <p class="rotulo">Estúdio de projeção mapeada</p>
-          <p class="oque">O site anterior do estúdio de projeção mapeada em grande escala, com navegação em 3D e galeria de projetos. Continua no ar num endereço próprio.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/videodifusora/">Ver o projeto<span class="so-leitor"> Videodifusora</span></a></li>
-            <li><a class="link-fora" href="https://videodifusora-site.vercel.app" target="_blank" rel="noopener">videodifusora-site.vercel.app<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/videodifusora/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">videodifusora-site.vercel.app</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/videodifusora/palco.webp" width="1200" height="3835" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/videodifusora/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
-        </a>
-      </div>
-    </article>
-    <article class="palco p-projetemos" id="projetemos" data-luz aria-labelledby="t-projetemos">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-projetemos"><a href="projetos/projetemos/">Rede Projetemos</a></h3>
+      <ul class="mural">
+      <li class="peca p-projetemos" id="projetemos">
+        <a href="projetos/projetemos/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">projetemos.org</span></div><div class="visor"><img draggable="false" src="capturas/projetemos/mural.webp" width="720" height="2880" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Rede Projetemos</h3>
           <p class="rotulo">Rede de projecionistas</p>
-          <p class="oque">Site da Rede Nacional de Projecionistas Livres, com galeria de projeções, envio de artes e cadastro na rede.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/projetemos/">Ver o projeto<span class="so-leitor"> Rede Projetemos</span></a></li>
-            <li><a class="link-fora" href="https://www.projetemos.org" target="_blank" rel="noopener">projetemos.org<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/projetemos/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">projetemos.org</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/projetemos/palco.webp" width="1200" height="4800" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/projetemos/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
-    <article class="palco p-instituto-veadeiros" id="instituto-veadeiros" data-luz aria-labelledby="t-instituto-veadeiros">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-instituto-veadeiros"><a href="projetos/instituto-veadeiros/">Instituto Veadeiros</a></h3>
+      </li>
+      <li class="peca p-instituto-veadeiros" id="instituto-veadeiros">
+        <a href="projetos/instituto-veadeiros/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">institutoveadeiros.com.br</span></div><div class="visor"><img draggable="false" src="capturas/instituto-veadeiros/mural.webp" width="720" height="2880" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Instituto Veadeiros</h3>
           <p class="rotulo">Instituto ambiental</p>
-          <p class="oque">Site do instituto que atua a partir da Chapada dos Veadeiros, em quatro idiomas, com painel próprio para a equipe publicar notícias e formulários de parceria.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/instituto-veadeiros/">Ver o projeto<span class="so-leitor"> Instituto Veadeiros</span></a></li>
-            <li><a class="link-fora" href="https://www.institutoveadeiros.com.br" target="_blank" rel="noopener">institutoveadeiros.com.br<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/instituto-veadeiros/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">institutoveadeiros.com.br</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/instituto-veadeiros/palco.webp" width="1200" height="4800" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/instituto-veadeiros/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
-    <article class="palco p-aquanta" id="aquanta" data-luz aria-labelledby="t-aquanta">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-aquanta"><a href="projetos/aquanta/">Aquanta</a></h3>
+      </li>
+      <li class="peca p-aquanta" id="aquanta">
+        <a href="projetos/aquanta/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">aquanta.com.br</span></div><div class="visor"><img draggable="false" src="capturas/aquanta/mural.webp" width="720" height="2880" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Aquanta</h3>
           <p class="rotulo">Créditos hídricos</p>
-          <p class="oque">Site da empresa que estrutura e opera créditos hídricos no Brasil. Saiu do WordPress e virou um site estático, leve e fácil de hospedar.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/aquanta/">Ver o projeto<span class="so-leitor"> Aquanta</span></a></li>
-            <li><a class="link-fora" href="https://aquanta.com.br" target="_blank" rel="noopener">aquanta.com.br<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/aquanta/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">aquanta.com.br</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/aquanta/palco.webp" width="1200" height="4800" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/aquanta/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
-    <article class="palco p-consulta-mbch-br" id="consulta-mbch-br" data-luz aria-labelledby="t-consulta-mbch-br">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-consulta-mbch-br"><a href="projetos/consulta-mbch-br/">Consulta MBCH-BR</a></h3>
+      </li>
+      <li class="peca p-consulta-mbch-br" id="consulta-mbch-br">
+        <a href="projetos/consulta-mbch-br/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">mchbr.com.br</span></div><div class="visor"><img draggable="false" src="capturas/consulta-mbch-br/mural.webp" width="720" height="2880" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Consulta MBCH-BR</h3>
           <p class="rotulo">Consulta pública</p>
-          <p class="oque">Portal da consulta pública sobre a Metodologia Brasileira de Créditos Hídricos, do Instituto Veadeiros, em português, inglês e espanhol, com os documentos e o arquivo da consulta nacional.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/consulta-mbch-br/">Ver o projeto<span class="so-leitor"> Consulta MBCH-BR</span></a></li>
-            <li><a class="link-fora" href="https://mchbr.com.br" target="_blank" rel="noopener">mchbr.com.br<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/consulta-mbch-br/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">mchbr.com.br</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/consulta-mbch-br/palco.webp" width="1200" height="4800" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/consulta-mbch-br/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
-    <article class="palco p-furmiga-dub" id="furmiga-dub" data-luz aria-labelledby="t-furmiga-dub">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-furmiga-dub"><a href="projetos/furmiga-dub/">Furmiga Dub &amp; Seu Bando</a></h3>
+      </li>
+      <li class="peca p-furmiga-dub" id="furmiga-dub">
+        <a href="projetos/furmiga-dub/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">furmigadub.com</span></div><div class="visor"><img draggable="false" src="capturas/furmiga-dub/mural.webp" width="720" height="2880" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Furmiga Dub &amp; Seu Bando</h3>
           <p class="rotulo">Grupo musical</p>
-          <p class="oque">Site do grupo de João Pessoa, com vídeos ao vivo, lançamentos, agenda de shows e o SoundCloud tocando direto da página.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/furmiga-dub/">Ver o projeto<span class="so-leitor"> Furmiga Dub &amp; Seu Bando</span></a></li>
-            <li><a class="link-fora" href="https://furmigadub.com" target="_blank" rel="noopener">furmigadub.com<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/furmiga-dub/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">furmigadub.com</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/furmiga-dub/palco.webp" width="1200" height="4800" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/furmiga-dub/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
-    <article class="palco p-eduardo-suplicy" id="eduardo-suplicy" data-luz aria-labelledby="t-eduardo-suplicy">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-eduardo-suplicy"><a href="projetos/eduardo-suplicy/">Eduardo Suplicy</a></h3>
+      </li>
+      <li class="peca p-eduardo-suplicy" id="eduardo-suplicy">
+        <a href="projetos/eduardo-suplicy/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">suplicydeputado.com.br</span></div><div class="visor"><img draggable="false" src="capturas/eduardo-suplicy/mural.webp" width="720" height="2880" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Eduardo Suplicy</h3>
           <p class="rotulo">Deputado estadual</p>
-          <p class="oque">Site de Eduardo Suplicy, deputado estadual de São Paulo, feito para a campanha de 2026, com propostas, notícias, filtro de foto e moldura para as redes.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/eduardo-suplicy/">Ver o projeto<span class="so-leitor"> Eduardo Suplicy</span></a></li>
-            <li><a class="link-fora" href="https://www.suplicydeputado.com.br" target="_blank" rel="noopener">suplicydeputado.com.br<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/eduardo-suplicy/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">suplicydeputado.com.br</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/eduardo-suplicy/palco.webp" width="1200" height="4800" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/eduardo-suplicy/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
-    <article class="palco p-carmen-silva" id="carmen-silva" data-luz aria-labelledby="t-carmen-silva">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-carmen-silva"><a href="projetos/carmen-silva/">Carmen Silva</a></h3>
+      </li>
+      <li class="peca p-carmen-silva" id="carmen-silva">
+        <a href="projetos/carmen-silva/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">carmensilva.com.br</span></div><div class="visor"><img draggable="false" src="capturas/carmen-silva/mural.webp" width="720" height="2880" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Carmen Silva</h3>
           <p class="rotulo">Campanha eleitoral</p>
-          <p class="oque">Site da campanha de Carmen Silva, fundadora do Movimento Sem-Teto do Centro, a deputada estadual por São Paulo em 2026.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/carmen-silva/">Ver o projeto<span class="so-leitor"> Carmen Silva</span></a></li>
-            <li><a class="link-fora" href="https://www.carmensilva.com.br" target="_blank" rel="noopener">carmensilva.com.br<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/carmen-silva/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">carmensilva.com.br</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/carmen-silva/palco.webp" width="1200" height="4800" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/carmen-silva/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
-    <article class="palco p-macarrao" id="macarrao" data-luz aria-labelledby="t-macarrao">
-      <div class="miolo palco-grade">
-        <div class="palco-texto">
-          <h3 id="t-macarrao"><a href="projetos/macarrao/">Macarrão 1326</a></h3>
+      </li>
+      <li class="peca p-macarrao" id="macarrao">
+        <a href="projetos/macarrao/" draggable="false">
+          <div class="janela"><div class="barra"><span class="endereco">macarrao1326.com.br</span></div><div class="visor"><img draggable="false" src="capturas/macarrao/mural.webp" width="720" height="1870" alt="" loading="lazy" decoding="async"></div></div>
+          <h3>Macarrão 1326</h3>
           <p class="rotulo">Campanha eleitoral</p>
-          <p class="oque">Site da campanha de Macarrão a deputado federal por São Paulo em 2026. Um protótipo de 26 MB virou um site leve, pronto para hospedagem compartilhada.</p>
-          <ul class="acoes">
-            <li><a class="botao" href="projetos/macarrao/">Ver o projeto<span class="so-leitor"> Macarrão 1326</span></a></li>
-            <li><a class="link-fora" href="https://macarrao1326.com.br" target="_blank" rel="noopener">macarrao1326.com.br<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="so-leitor"> (abre em outra aba)</span></a></li>
-          </ul>
-        </div>
-        <a class="palco-cena" href="projetos/macarrao/" tabindex="-1" aria-hidden="true">
-          <div class="janela comp"><div class="barra"><span class="endereco">macarrao1326.com.br</span><span class="no-ar">No ar</span></div><div class="visor"><img data-pan src="capturas/macarrao/palco.webp" width="1200" height="3117" alt="" loading="lazy" decoding="async"></div></div>
-          <div class="tel"><div class="visor"><img data-pan src="capturas/macarrao/palco-cel.webp" width="420" height="5600" alt="" loading="lazy" decoding="async"></div></div>
         </a>
-      </div>
-    </article>
+      </li>
+      </ul>
+    </div>
+    <div class="roda-pe"><p class="dica-roda">Arraste para girar. Clique num site para ver a página inicial inteira.</p><button class="pausa pausa-roda" type="button" aria-label="Pausar a roda de projetos" title="Pausar a roda de projetos" hidden><svg class="icone-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="icone-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.7.7 0 0 0 1.06.6l7.6-4.8a.7.7 0 0 0 0-1.2l-7.6-4.8A.7.7 0 0 0 5 3.2Z"/></svg></button></div>
   </section>
 
-  <section class="secao" id="servicos" data-luz aria-labelledby="t-servicos">
+  <section class="secao" id="servicos" aria-labelledby="t-servicos">
     <div class="miolo">
       <h2 id="t-servicos">O que fazemos</h2>
       <p class="apoio">Do primeiro desenho à publicação, e a manutenção depois que o site está no ar.</p>
@@ -234,7 +140,7 @@
     </div>
   </section>
 
-  <section class="secao contato" id="contato" data-luz aria-labelledby="t-contato">
+  <section class="secao contato" id="contato" aria-labelledby="t-contato">
     <div class="miolo">
       <h2 id="t-contato">Tem um projeto em mente? Fale com a gente.</h2>
       <p class="apoio">Conte o que você precisa. A gente responde com uma proposta e um prazo.</p>

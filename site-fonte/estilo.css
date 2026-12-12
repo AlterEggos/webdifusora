@@ -116,12 +116,14 @@ a:hover { color: var(--azul-escuro); }
 .parede .tel:nth-child(3) { translate: 0 14px; }
 .parede .tel img { position: absolute; inset: 0 0 auto 0; }
 .pausa {
-  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
-  margin-top: 76px; min-height: 44px; padding: 8px 18px;
-  border-radius: 999px; border: 1px solid var(--linha-forte); background: var(--branco); color: var(--tinta);
-  font: 500 14px/1 var(--texto);
+  appearance: none; cursor: pointer; display: grid; place-items: center;
+  margin-top: 64px; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--nevoa);
 }
-.pausa:hover { border-color: var(--tinta); }
+.pausa:hover { color: var(--tinta); background: rgb(7 26 61 / 0.06); }
+.pausa svg { width: 16px; height: 16px; fill: currentColor; }
+.pausa .icone-play, .pausa[data-parada] .icone-pausa { display: none; }
+.pausa[data-parada] .icone-play { display: block; }
 .pausa[hidden] { display: none; }
 @keyframes desce { from { transform: translateY(0); } to { transform: translateY(calc(-100% + var(--alto) - 14px)); } }
 @keyframes surge { from { opacity: 0; transform: translateY(28px); } }
@@ -146,34 +148,58 @@ a:hover { color: var(--azul-escuro); }
 /* ---------- Seções ---------- */
 .secao { padding: clamp(64px, 9vw, 120px) 0; }
 .secao-topo { padding: clamp(40px, 6vw, 72px) 0 0; }
-.secao h2, .secao-topo h2 { font: 400 clamp(28px, 3.4vw, 44px)/1.12 var(--display); letter-spacing: -0.025em; margin: 0 0 12px; max-width: 22ch; text-wrap: balance; }
+.secao h2, .projetos h2 { font: 400 clamp(28px, 3.4vw, 44px)/1.12 var(--display); letter-spacing: -0.025em; margin: 0 0 12px; max-width: 22ch; text-wrap: balance; }
 .apoio { margin: 0 0 40px; color: var(--nevoa); max-width: 60ch; }
 .secao-topo .apoio { margin-bottom: 0; }
 
-/* ---------- Vitrine de cada projeto na página inicial ---------- */
-.palco { --e: 1; padding: clamp(64px, 9vw, 136px) 0; background: var(--luz-p); }
-.js .palco { background: transparent; }
-.palco-grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "texto cena"; gap: clamp(32px, 6vw, 96px); align-items: center; }
-.palco:nth-of-type(even) .palco-grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "cena texto"; }
-.palco-texto { grid-area: texto; max-width: 30rem; }
-.palco h3 { font: 400 clamp(30px, 3.6vw, 50px)/1.08 var(--display); letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
-.palco h3 a { color: inherit; text-decoration: none; }
-.palco h3 a:hover { color: var(--tom); }
-.palco .rotulo { margin: 14px 0 0; font-weight: 600; color: var(--tom); }
-.palco .oque { margin: 16px 0 0; color: var(--nevoa); font-size: 18px; }
-.palco-cena { grid-area: cena; position: relative; display: block; padding-bottom: 14%; color: inherit; }
-.palco-cena .comp { box-shadow: var(--sombra); transform-origin: 50% 100%; }
-.palco-cena .comp .visor { aspect-ratio: 16 / 10; }
-.palco-cena .tel { position: absolute; bottom: 0; right: -3%; width: 26%; aspect-ratio: 390 / 844; border-width: 6px; border-radius: 26px; }
-.palco:nth-of-type(even) .palco-cena .tel { right: auto; left: -3%; }
-.palco-cena .tel .visor { position: absolute; inset: 0; }
-.palco-cena:hover .comp { border-color: var(--tinta); }
-/* Entrada ligada à rolagem (--e vai de 0 a 1, posto pelo site.js): a janela assenta e o celular sobe girando de leve. */
-.anima .palco { --e: 0; }
-.anima .palco-cena .comp { transform: translateY(calc((1 - var(--e)) * 72px)) scale(calc(0.93 + var(--e) * 0.07)); }
-.anima .palco-cena .tel { transform: translateY(calc((1 - var(--e)) * 180px)) rotate(calc((1 - var(--e)) * 9deg)); }
-.anima .palco:nth-of-type(even) .palco-cena .tel { transform: translateY(calc((1 - var(--e)) * 180px)) rotate(calc((1 - var(--e)) * -9deg)); }
+/* ---------- Mural de projetos ---------- */
+.projetos { padding: clamp(40px, 6vw, 80px) 0 clamp(96px, 12vw, 168px); }
+.projetos .apoio { margin-bottom: clamp(36px, 5vw, 64px); }
+.mural {
+  width: min(100% - 2 * var(--margem), 1560px); margin: 0 auto; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 3vw, 48px) clamp(16px, 2vw, 32px);
+}
+/* Colunas desencontradas (--desvio) e, com animação, cada coluna rola num ritmo (--par, posto pelo site.js). */
+.peca { --desvio: 0px; --par: 0px; transform: translateY(calc(var(--desvio) + var(--par))); }
+.peca:nth-child(4n+2) { --desvio: 72px; }
+.peca:nth-child(4n+3) { --desvio: 24px; }
+.peca:nth-child(4n+4) { --desvio: 104px; }
+.peca a { display: block; color: var(--tinta); text-decoration: none; }
+.peca .janela { box-shadow: var(--sombra); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.2s ease; }
+.peca .barra { min-height: 32px; padding: 5px 12px; }
+.peca .visor { aspect-ratio: 4 / 5; }
+.peca h3 { font: 500 clamp(16px, 1.35vw, 19px)/1.25 var(--display); letter-spacing: -0.01em; margin: 16px 0 2px; }
+.peca .rotulo { margin: 0; font-size: 15px; font-weight: 500; color: var(--tom); }
+.peca a:hover .janela, .peca a:focus-visible .janela { transform: translateY(-6px); border-color: var(--tinta); }
+.peca a:focus-visible { outline-offset: 8px; border-radius: var(--raio-janela); }
 .anima [data-pan] { will-change: transform; }
+
+/* Roda: com animação, os projetos giram em órbita em volta do título (posição, tamanho e
+   transparência de cada um são calculados no site.js). Sem animação, fica o mural acima. */
+.dica-roda, .roda-pe { display: none; }
+.anima .projetos { padding: clamp(24px, 4vw, 56px) 0 clamp(48px, 6vw, 88px); overflow-x: clip; }
+.anima .roda { position: relative; height: clamp(620px, 55vw, 800px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.anima .roda.arrastando { cursor: grabbing; }
+.anima .roda-centro { position: absolute; left: 50%; top: var(--cy, 40%); transform: translate(-50%, -50%); z-index: 2; width: min(100% - 2 * var(--margem), 560px); text-align: center; pointer-events: none; }
+.anima .roda-centro h2 { margin-inline: auto; }
+.anima .roda-centro .apoio { display: none; }
+.anima .dica-roda { display: block; margin: 0; font-size: 14px; color: var(--nevoa); }
+.anima .mural { position: absolute; inset: 0; width: auto; margin: 0; display: block; }
+.anima .peca { position: absolute; left: 50%; top: var(--cy, 40%); width: var(--lado, 260px); will-change: transform, opacity; }
+.anima .peca .visor { aspect-ratio: 16 / 10; }
+.anima .peca .visor img { position: absolute; inset: 0 0 auto 0; }
+.anima .peca h3 { margin-top: 12px; }
+/* Só os sites da metade da frente mostram nome: os de trás ficam atrás do título sem embaralhar o texto. */
+.anima .peca h3, .anima .peca .rotulo { opacity: clamp(0, calc(var(--f, 1) * 2.2 - 0.3), 1); }
+.anima .roda-centro h2 { font-size: clamp(30px, 3.6vw, 52px); max-width: 15ch; }
+.anima .peca a, .anima .peca img { -webkit-user-drag: none; }
+.anima .roda-pe { display: flex; align-items: center; justify-content: center; gap: 8px; padding-inline: var(--margem); text-align: center; }
+.anima .pausa-roda { margin-top: 0; }
+@media (max-width: 760px) {
+  .anima .roda { height: 600px; }
+  .anima .peca h3, .anima .peca .rotulo { opacity: clamp(0, calc(var(--f, 1) * 14 - 13), 1); }
+  .anima .roda-centro { top: 0; transform: translateX(-50%); }
+}
 
 /* ---------- Serviços ---------- */
 .servicos { margin: 0; border-bottom: 1px solid rgb(7 26 61 / 0.12); }
@@ -262,12 +288,14 @@ a:hover { color: var(--azul-escuro); }
 
 /* ---------- Telas menores ---------- */
 @media (min-width: 1021px) { .vistas { display: none !important; } }
+@media (max-width: 860px) {
+  .mural { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .peca:nth-child(n) { --desvio: 0px; }
+  .peca:nth-child(2n) { --desvio: 56px; }
+}
 @media (max-width: 1020px) {
   .abertura > .miolo { grid-template-columns: minmax(0, 1fr); }
   .parede { --alto: min(380px, 74vw); margin-inline: calc(-1 * var(--margem)); }
-  .palco-grade, .palco:nth-of-type(even) .palco-grade { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cena" "texto"; gap: 36px; }
-  .palco-cena { padding-bottom: 18%; margin-inline: 4%; }
-  .palco-cena .tel, .palco:nth-of-type(even) .palco-cena .tel { right: -5%; left: auto; width: 30%; }
   .vitrine { grid-template-columns: minmax(0, 1fr); }
   .vitrine[data-vista="celular"] .computador, .vitrine[data-vista="computador"] .celular { display: none; }
   .vitrine[data-vista] figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -284,7 +312,7 @@ a:hover { color: var(--azul-escuro); }
   .menu li:not(.fica) { display: none; }
   .parede { --alto: 280px; gap: 12px; }
   .parede .tel { border-width: 5px; border-radius: 24px; }
-  .pausa { margin-top: 64px; }
+  .pausa { margin-top: 56px; }
   .servicos div { grid-template-columns: minmax(0, 1fr); }
   .vizinhos { grid-template-columns: minmax(0, 1fr); }
   .viz { grid-template-columns: 104px minmax(0, 1fr); }
