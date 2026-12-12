@@ -4,6 +4,7 @@
 // (Vercel, GitHub Pages, HostGator) e até aberta direto do disco.
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 
 const SITE = path.resolve('../site');
 const ler = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -27,7 +28,6 @@ const fontes = [
 for (const [fam, peso] of fontes) {
   fs.copyFileSync(`node_modules/@fontsource/${fam}/files/${fam}-latin-${peso}-normal.woff2`, path.join(SITE, `assets/fontes/${fam}-${peso}.woff2`));
 }
-fs.copyFileSync('estilo.css', path.join(SITE, 'assets/site.css'));
 fs.copyFileSync('site.js', path.join(SITE, 'assets/site.js'));
 fs.copyFileSync('../img/logo-webdifusora.svg', path.join(SITE, 'assets/logo-webdifusora.svg'));
 fs.copyFileSync('../img/favicon.svg', path.join(SITE, 'favicon.svg'));
@@ -38,6 +38,73 @@ const lista = projetos.map((p) => {
   if (!cap) avisos.push(`sem retrato: ${p.slug} (rode npm run capturar -- ${p.slug})`);
   return { ...p, curto: p.curto || p.nome, cap, dom: p.url ? dominio(p.url) : null };
 });
+// ---------- cores e retratos leves de cada projeto ----------
+// A cor vem do próprio site (o tom mais vivo do retrato): o fundo da página toma essa luz quando o projeto passa.
+const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+function paraHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+function deHsl(h, s, l) {
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+const luminancia = (c) => { const t = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * t(c[0]) + 0.7152 * t(c[1]) + 0.0722 * t(c[2]); };
+const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+async function coresDe(slug) {
+  const card = path.join(SITE, 'capturas', slug, 'card.webp');
+  let h = 221, s = 0.9; // sem cor viva no retrato: azul da marca
+  if (fs.existsSync(card)) {
+    const { data } = await sharp(card).resize(64, 40, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const caixas = Array.from({ length: 24 }, () => ({ peso: 0, x: 0, y: 0, s: 0 }));
+    for (let i = 0; i < data.length; i += 3) {
+      const [hh, ss, ll] = paraHsl(data[i], data[i + 1], data[i + 2]);
+      if (ss < 0.3 || ll < 0.15 || ll > 0.9) continue;
+      const peso = ss * (1 - Math.abs(ll - 0.5) * 1.4);
+      const c = caixas[Math.floor(hh / 15) % 24];
+      c.peso += peso; c.x += Math.cos((hh * Math.PI) / 180) * peso; c.y += Math.sin((hh * Math.PI) / 180) * peso; c.s += ss * peso;
+    }
+    const melhor = caixas.reduce((a, b) => (b.peso > a.peso ? b : a));
+    if (melhor.peso > 40) { h = ((Math.atan2(melhor.y, melhor.x) * 180) / Math.PI + 360) % 360; s = melhor.s / melhor.peso; }
+  }
+  const luz = deHsl(h, Math.min(0.75, s), 0.935);
+  let tom;
+  // Amarelo escurecido vira verde-oliva: nesses casos o tom escuro puxa para o âmbar.
+  const hTom = h > 45 && h < 80 ? 36 : h;
+  for (let l = 0.42; l >= 0.1; l -= 0.02) {
+    tom = deHsl(hTom, Math.min(0.85, Math.max(0.5, s)), l);
+    if (contraste(tom, luz) >= 4.8 && contraste(tom, [245, 248, 252]) >= 4.8) break;
+  }
+  return { luz: hex(luz), tom: hex(tom) };
+}
+
+// Versões menores dos retratos para as vitrines da página inicial (o retrato inteiro fica para a página do projeto).
+async function derivado(de, para, largura, alturaMax) {
+  if (!fs.existsSync(de)) return null;
+  if (!fs.existsSync(para) || fs.statSync(para).mtimeMs < fs.statSync(de).mtimeMs) {
+    const { data, info } = await sharp(de).resize({ width: largura }).toBuffer({ resolveWithObject: true });
+    await sharp(data).extract({ left: 0, top: 0, width: info.width, height: Math.min(info.height, alturaMax) }).webp({ quality: 74 }).toFile(para);
+  }
+  const m = await sharp(para).metadata();
+  return { w: m.width, h: m.height };
+}
+
+for (const p of lista) {
+  const dir = path.join(SITE, 'capturas', p.slug);
+  Object.assign(p, await coresDe(p.slug), p.cores || {});
+  p.palco = await derivado(path.join(dir, 'desktop.webp'), path.join(dir, 'palco.webp'), 1200, 4800);
+  p.palcoCel = await derivado(path.join(dir, 'mobile.webp'), path.join(dir, 'palco-cel.webp'), 420, 5600);
+}
+fs.writeFileSync(path.join(SITE, 'assets/site.css'), fs.readFileSync('estilo.css', 'utf8')
+  + '\n/* Cores de cada projeto, tiradas do próprio site pelo montar.mjs. */\n'
+  + lista.map((p) => `.p-${p.slug} { --luz-p: ${p.luz}; --tom: ${p.tom}; }`).join('\n') + '\n');
+
 const noAr = lista.filter((p) => p.url).length;
 const datas = lista.map((p) => p.cap?.data).filter(Boolean).sort();
 const ultimaData = datas.at(-1);
@@ -135,29 +202,40 @@ function contatoHtml() {
 }
 
 // ---------- página inicial ----------
-// Três janelas sobrepostas na abertura, com os projetos de config.destaques.
-function mosaicoHtml() {
-  const escolhidos = (config.destaques || []).map((s) => lista.find((p) => p.slug === s && p.cap)).filter(Boolean).slice(0, 3);
+// Abertura: três celulares com os sites de config.destaques rolando sozinhos (com botão de pausa).
+function paredeHtml() {
+  const escolhidos = (config.destaques || []).map((s) => lista.find((p) => p.slug === s && p.palcoCel)).filter(Boolean).slice(0, 3);
   if (!escolhidos.length) return '';
-  return `<div class="mosaico" aria-hidden="true">
-        ${escolhidos.map((p, i) => `<div class="janela">${barraHtml(p, false)}<div class="tela"><img src="capturas/${p.slug}/card.webp" width="960" height="600" alt="" ${i === escolhidos.length - 1 ? 'fetchpriority="high"' : ''} decoding="async"></div></div>`).join('\n        ')}
+  return `<div class="parede-bloco">
+        <div class="parede" aria-hidden="true">
+          ${escolhidos.map((p, i) => `<div class="tel"><img src="capturas/${p.slug}/palco-cel.webp" width="${p.palcoCel.w}" height="${p.palcoCel.h}" alt=""${i === 1 ? ' fetchpriority="high"' : ''} decoding="async"></div>`).join('\n          ')}
+        </div>
+        <button class="pausa" type="button" hidden>Pausar a rolagem dos sites</button>
       </div>`;
 }
 
-function cartaoHtml(p, i) {
-  const img = p.cap
-    ? `<img src="capturas/${p.slug}/card.webp" width="960" height="600" alt="" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
-    : '';
-  return `      <li>
-        <a class="projeto" href="projetos/${p.slug}/">
-          <div class="janela">
-            ${barraHtml(p, false)}
-            <div class="tela">${img}</div>
-          </div>
-          <h3>${esc(p.nome)}</h3>
-          <p class="sobre">${esc(p.rotulo || TIPOS[p.tipo][0])}</p>
-        </a>
-      </li>`;
+// Cada projeto numa vitrine: a janela do computador e o celular rolam o site enquanto a página desce.
+function palcoHtml(p) {
+  const pagina = `projetos/${p.slug}/`;
+  const tela = (arq, d) => `<div class="visor"><img data-pan src="capturas/${p.slug}/${arq}" width="${d.w}" height="${d.h}" alt="" loading="lazy" decoding="async"></div>`;
+  const cena = p.palco ? `<a class="palco-cena" href="${pagina}" tabindex="-1" aria-hidden="true">
+          <div class="janela comp">${barraHtml(p, false)}${tela('palco.webp', p.palco)}</div>
+          ${p.palcoCel ? `<div class="tel">${tela('palco-cel.webp', p.palcoCel)}</div>` : ''}
+        </a>` : '';
+  return `    <article class="palco p-${p.slug}" id="${p.slug}" data-luz aria-labelledby="t-${p.slug}">
+      <div class="miolo palco-grade">
+        <div class="palco-texto">
+          <h3 id="t-${p.slug}"><a href="${pagina}">${esc(p.nome)}</a></h3>
+          <p class="rotulo">${esc(p.rotulo || TIPOS[p.tipo][0])}</p>
+          <p class="oque">${esc(p.oque)}</p>
+          <ul class="acoes">
+            <li><a class="botao" href="${pagina}">Ver o projeto<span class="so-leitor"> ${esc(p.nome)}</span></a></li>
+            ${p.url ? `<li><a class="link-fora" href="${p.url}" ${ABRE_FORA}>${esc(p.dom)}${SETA}<span class="so-leitor"> (abre em outra aba)</span></a></li>` : ''}
+          </ul>
+        </div>
+        ${cena}
+      </div>
+    </article>`;
 }
 
 const descricaoSite = 'Portfólio da Webdifusora: sites, aplicativos e sistemas para instituições, campanhas, artistas e movimentos. Veja alguns dos nossos projetos.';
@@ -165,27 +243,31 @@ const index = `${cabecaHtml({ titulo: 'Webdifusora: sites, aplicativos e sistema
 <body>
 ${topoHtml('', '')}
 <main id="conteudo">
-  <section class="abertura">
+  <section class="abertura" data-luz>
     <div class="miolo">
       <div class="abertura-texto">
         <h1>${esc(config.abertura.titulo)}</h1>
-        <p>${esc(config.abertura.texto)}</p>
+        <p class="texto">${esc(config.abertura.texto)}</p>
+        <ul class="acoes">
+          <li><a class="botao" href="#projetos">Ver os projetos</a></li>
+          <li><a class="botao claro" href="#contato">Falar com a gente</a></li>
+        </ul>
       </div>
-      ${mosaicoHtml()}
+      ${paredeHtml()}
     </div>
   </section>
 
-  <section class="secao" id="projetos" aria-labelledby="t-projetos">
-    <div class="miolo">
-      <h2 id="t-projetos">Veja alguns dos nossos projetos</h2>
-      <p class="apoio">Abra um projeto para ver a página inicial inteira, no computador e no celular.</p>
-      <ul class="grade">
-${lista.map(cartaoHtml).join('\n')}
-      </ul>
+  <section id="projetos" aria-labelledby="t-projetos">
+    <div class="secao-topo" data-luz>
+      <div class="miolo">
+        <h2 id="t-projetos">Veja alguns dos nossos projetos</h2>
+        <p class="apoio">Abra um projeto para ver a página inicial inteira, no computador e no celular.</p>
+      </div>
     </div>
+${lista.map(palcoHtml).join('\n')}
   </section>
 
-  <section class="secao" id="servicos" aria-labelledby="t-servicos">
+  <section class="secao" id="servicos" data-luz aria-labelledby="t-servicos">
     <div class="miolo">
       <h2 id="t-servicos">O que fazemos</h2>
       <p class="apoio">Do primeiro desenho à publicação, e a manutenção depois que o site está no ar.</p>
@@ -195,9 +277,9 @@ ${lista.map(cartaoHtml).join('\n')}
     </div>
   </section>
 
-  <section class="secao" id="contato" aria-labelledby="t-contato">
+  <section class="secao contato" id="contato" data-luz aria-labelledby="t-contato">
     <div class="miolo">
-      <h2 id="t-contato">Contato</h2>
+      <h2 id="t-contato">Tem um projeto em mente? Fale com a gente.</h2>
       <p class="apoio">Conte o que você precisa. A gente responde com uma proposta e um prazo.</p>
       ${contatoHtml()}
     </div>
@@ -247,49 +329,59 @@ lista.forEach((p, i) => {
   const quando = cap.data ? dataBR(cap.data) : null;
   const notaCorte = (c) => (c?.cortada ? ' O retrato mostra o começo da página. No site, ela continua mais abaixo.' : '');
 
-  const figura = (tipo, rotulo, img, nota, preguica) => img ? `<figure class="${tipo}" id="v-${tipo}">
-        <figcaption>${rotulo === 'no computador' ? 'No computador' : 'No celular'}</figcaption>
-        <div class="janela">
-          ${barraHtml(p, true)}
-          <img src="${raiz}capturas/${p.slug}/${tipo === 'computador' ? 'desktop' : 'mobile'}.webp" width="${img.w}" height="${img.h}" alt="Página inicial de ${esc(p.nome)} ${rotulo}"${preguica ? ' loading="lazy"' : ''} decoding="async">
-        </div>
-        ${tipo === 'celular' ? `<p class="nota${nota ? ' sempre' : ''}">${nota || 'O retrato mostra o começo da página. No site, ela continua mais abaixo.'}</p>` : nota ? `<p class="nota sempre">${nota}</p>` : ''}
-      </figure>` : '';
-  const computador = figura('computador', 'no computador', cap.desktop, notaCorte(cap.desktop).trim(), false);
-  const celular = figura('celular', 'no celular', cap.mobile, notaCorte(cap.mobile).trim(), false);
-  // No celular, um retrato por vez: o botão escolhe qual. Na tela larga, os dois ficam lado a lado e os botões somem.
+  const figura = (tipo, rotulo, img, nota) => img ? `<figure class="${tipo}" id="v-${tipo}">
+          <figcaption>${rotulo === 'no computador' ? 'No computador' : 'No celular'}</figcaption>
+          <div class="janela">
+            ${barraHtml(p, true)}
+            <div class="visor"><img data-pan src="${raiz}capturas/${p.slug}/${tipo === 'computador' ? 'desktop' : 'mobile'}.webp" width="${img.w}" height="${img.h}" alt="Página inicial de ${esc(p.nome)} ${rotulo}" decoding="async"></div>
+          </div>
+          ${tipo === 'celular' ? `<p class="nota${nota ? ' sempre' : ''}">${nota || 'O retrato mostra o começo da página. No site, ela continua mais abaixo.'}</p>` : nota ? `<p class="nota sempre">${nota}</p>` : ''}
+        </figure>` : '';
+  const computador = figura('computador', 'no computador', cap.desktop, notaCorte(cap.desktop).trim());
+  const celular = figura('celular', 'no celular', cap.mobile, notaCorte(cap.mobile).trim());
+  // Na tela estreita, um retrato por vez: os botões escolhem qual. Na tela larga, os dois ficam lado a lado.
   const vistas = cap.desktop && cap.mobile ? `<div class="vistas" role="group" aria-label="Versão do site" hidden>
-        <button class="vista" type="button" data-vista="celular" aria-pressed="true" aria-controls="v-celular">Celular</button>
-        <button class="vista" type="button" data-vista="computador" aria-pressed="false" aria-controls="v-computador">Computador</button>
-      </div>` : '';
+          <button class="vista" type="button" data-vista="celular" aria-pressed="true" aria-controls="v-celular">Celular</button>
+          <button class="vista" type="button" data-vista="computador" aria-pressed="false" aria-controls="v-computador">Computador</button>
+        </div>` : '';
 
   const ficha = [
     ['Para', esc(p.rotulo || TIPOS[p.tipo][0])],
     ['Retrato', quando ? `Página inicial em ${quando}` : 'Sem data'],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const vizinho = (q, rotulo, classe) => `<a class="viz ${classe}" href="../${q.slug}/">${q.cap ? `<img src="${raiz}capturas/${q.slug}/card.webp" width="960" height="600" alt="" loading="lazy" decoding="async">` : ''}<span><small>${rotulo}</small><strong>${esc(q.nome)}</strong></span></a>`;
 
   const html = `${cabecaHtml({ titulo: `${p.nome}: ${TIPOS[p.tipo][0].toLowerCase()} feito pela Webdifusora`, descricao: p.oque, raiz, caminho: `projetos/${p.slug}/`, imagem: p.cap ? `capturas/${p.slug}/card.webp` : null })}
-<body>
+<body class="pagina-projeto p-${p.slug}">
 ${topoHtml(raiz, '')}
 <main id="conteudo">
   <div class="miolo">
-    <a class="voltar" href="${raiz}#projetos">Voltar para todos os projetos</a>
+    <a class="voltar" href="${raiz}#${p.slug}">Voltar para todos os projetos</a>
     <header class="cabeca">
       <div>
         <h1>${esc(p.nome)}</h1>
         <p class="descricao">${esc(p.oque)}</p>
         <dl class="fichinha">${ficha}</dl>
       </div>
-      ${p.url ? `<a class="botao" href="${p.url}" ${ABRE_FORA}>Abrir o site original${SETA}</a>` : ''}
+      ${p.url ? `<a class="botao" href="${p.url}" ${ABRE_FORA}>Abrir o site original${SETA}<span class="so-leitor"> (abre em outra aba)</span></a>` : ''}
     </header>
-    <div class="vitrine">
-      ${vistas}
-      ${computador}
-      ${celular}
+  </div>
+  <section class="trilho" aria-label="Página inicial de ${esc(p.nome)}">
+    <div class="trilho-fixo">
+      <div class="miolo">
+        <div class="vitrine">
+          ${vistas}
+          ${computador}
+          ${celular}
+        </div>
+        <div class="trilho-pe" aria-hidden="true"><div class="progresso"><span></span></div><p class="dica">Role a página para percorrer o site.</p></div>
+      </div>
     </div>
+  </section>
+  <div class="miolo">
     <nav class="vizinhos" aria-label="Outros projetos">
-      <a href="../${ant.slug}/"><small>Projeto anterior</small><strong>${esc(ant.nome)}</strong></a>
-      <a href="../${prox.slug}/"><small>Próximo projeto</small><strong>${esc(prox.nome)}</strong></a>
+      ${vizinho(ant, 'Projeto anterior', 'ant')}
+      ${vizinho(prox, 'Próximo projeto', 'prox')}
     </nav>
   </div>
 </main>
@@ -303,7 +395,7 @@ fs.writeFileSync(path.join(SITE, '404.html'), `${cabecaHtml({ titulo: 'Página n
 <body>
 ${topoHtml('/', '')}
 <main id="conteudo">
-  <section class="abertura"><div class="miolo">
+  <section class="simples"><div class="miolo">
     <h1>Esta página não existe.</h1>
     <p>O endereço pode ter mudado. <a href="/#projetos">Veja todos os projetos</a>.</p>
   </div></section>
