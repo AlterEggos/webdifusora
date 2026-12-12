@@ -32,9 +32,9 @@
     const itens = [...roda.querySelectorAll('.peca')];
     const pausaRoda = document.querySelector('.pausa-roda');
     const POR_SEGUNDO = 360 / 52; // uma volta a cada 52 segundos
-    const SENSIBILIDADE = 0.2; // graus por pixel arrastado
-    let angulo = 0, vel = 0, giro = 0, alvo = null, parada = false, sobre = false, visivel = false, rodando = false;
-    let ultimo = 0, arrasto = null, acabouDeArrastar = false, frenteAtual = null, luzLigada = false;
+    const grausPorPx = () => Math.max(0.2, 200 / roda.clientWidth); // na tela estreita, um arrasto curto gira mais
+    let angulo = 0, meta = 0, vel = 0, giro = 0, alvo = null, parada = false, sobre = false, visivel = false, rodando = false;
+    let ultimo = 0, arrasto = null, historico = [], semCliqueAte = 0, frenteAtual = null, luzLigada = false;
     let g = {};
 
     const medirRoda = () => {
@@ -48,6 +48,7 @@
     };
 
     const desenhar = () => {
+      const r = roda.getBoundingClientRect();
       let frente = null, maiorZ = -Infinity;
       itens.forEach((el, i) => {
         const t = ((angulo + (i * 360) / itens.length) * Math.PI) / 180;
@@ -58,9 +59,10 @@
         el.style.zIndex = z > 0 ? 3 : 1;
         if (z > maiorZ) { maiorZ = z; frente = el; }
       });
-      const r = roda.getBoundingClientRect();
       const noMeio = r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
-      if (noMeio && frente !== frenteAtual) {
+      // A cor do fundo só troca com a roda calma: girando rápido, trocar a cada site pesaria a página toda.
+      const calma = !arrasto?.moveu && Math.abs(vel) < 40;
+      if (noMeio && calma && frente !== frenteAtual) {
         frenteAtual = frente;
         document.body.style.setProperty('--luz', getComputedStyle(frente).getPropertyValue('--luz-p').trim());
         luzLigada = true;
@@ -74,21 +76,25 @@
     const tique = (agora) => {
       const dt = Math.min(0.05, (agora - (ultimo || agora)) / 1000);
       ultimo = agora;
-      // O giro sozinho acelera e freia aos poucos (ao parar com o mouse em cima, ao pausar, ao arrastar).
-      const giroAlvo = parada || sobre || arrasto || alvo !== null ? 0 : POR_SEGUNDO;
-      giro += (giroAlvo - giro) * Math.min(1, dt * 2.5);
-      if (alvo !== null) {
-        angulo += ((((alvo - angulo) % 360) + 540) % 360 - 180) * Math.min(1, dt * 6);
-      } else if (arrasto?.moveu) {
-        // A roda segue o dedo com um pequeno atraso, sem tranco.
-        angulo += (arrasto.alvo - angulo) * Math.min(1, dt * 12);
+      // "meta" é onde a roda deve estar; o desenho segue a meta com ~40 ms de suavização,
+      // o que tira os pulinhos quando o mouse manda menos posições do que a tela desenha.
+      if (arrasto?.moveu) {
+        giro = 0; // enquanto arrasta, a meta vem direto do pointermove
       } else {
-        // Depois de soltar, continua no embalo e vai freando devagar.
-        angulo += vel * dt;
-        vel *= 0.18 ** dt;
-        if (Math.abs(vel) < 0.3) vel = 0;
+        // O giro sozinho acelera e freia aos poucos (com o mouse em cima, ao pausar, depois de soltar).
+        const giroAlvo = parada || sobre || alvo !== null ? 0 : POR_SEGUNDO;
+        giro += (giroAlvo - giro) * Math.min(1, dt * 1.5);
+        if (alvo !== null) {
+          meta += ((((alvo - meta) % 360) + 540) % 360 - 180) * Math.min(1, dt * 6);
+        } else if (vel) {
+          // Embalo depois de soltar: vai freando devagar.
+          meta += vel * dt;
+          vel *= 0.3 ** dt;
+          if (Math.abs(vel) < 1) vel = 0;
+        }
+        meta += giro * dt;
       }
-      angulo += giro * dt;
+      angulo += (meta - angulo) * Math.min(1, dt * 25);
       desenhar();
       if (visivel) requestAnimationFrame(tique);
       else { rodando = false; ultimo = 0; }
@@ -101,47 +107,56 @@
     // Arrastar para girar (na horizontal; na vertical a página rola normalmente).
     roda.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      arrasto = { x: e.clientX, a: angulo, alvo: angulo, moveu: false, ultX: e.clientX, ultT: performance.now(), v: 0, id: e.pointerId };
+      arrasto = { x: e.clientX, a: meta, moveu: false, id: e.pointerId };
+      historico = [];
     });
     roda.addEventListener('pointermove', (e) => {
       if (!arrasto || e.pointerId !== arrasto.id) return;
-      const dx = e.clientX - arrasto.x;
-      if (!arrasto.moveu && Math.abs(dx) > 6) {
+      const agora = performance.now();
+      if (!arrasto.moveu) {
+        if (Math.abs(e.clientX - arrasto.x) < 6) return;
+        // Pegou a roda: ela para de girar sozinha e passa a seguir o movimento, a partir de onde está.
         arrasto.moveu = true;
-        arrasto.x = e.clientX; arrasto.a = angulo; arrasto.alvo = angulo; // começa de onde está, sem salto
+        arrasto.x = e.clientX;
+        arrasto.a = meta;
         vel = 0;
+        alvo = null;
         roda.setPointerCapture(e.pointerId);
         roda.classList.add('arrastando');
-        return;
       }
-      if (arrasto.moveu) {
-        const agora = performance.now();
-        const passo = Math.max(0.008, (agora - arrasto.ultT) / 1000);
-        // Velocidade média dos últimos movimentos: um tranco no fim não vira um giro maluco.
-        arrasto.v = arrasto.v * 0.75 + (((e.clientX - arrasto.ultX) * SENSIBILIDADE) / passo) * 0.25;
-        arrasto.ultX = e.clientX; arrasto.ultT = agora;
-        arrasto.alvo = arrasto.a + (e.clientX - arrasto.x) * SENSIBILIDADE;
-      }
+      meta = arrasto.a + (e.clientX - arrasto.x) * grausPorPx();
+      historico.push([agora, meta]);
+      while (historico.length > 2 && agora - historico[0][0] > 120) historico.shift();
     });
     const solta = () => {
       if (!arrasto) return;
-      acabouDeArrastar = arrasto.moveu;
-      // Segurou parado antes de soltar: sem embalo.
-      const parouAntes = performance.now() - arrasto.ultT > 90;
-      vel = arrasto.moveu && !parouAntes ? Math.max(-180, Math.min(180, arrasto.v)) : 0;
+      if (arrasto.moveu) {
+        // Velocidade dos últimos ~100 ms: puxão rápido gira bastante; segurar parado e soltar não gira.
+        const agora = performance.now();
+        const [t1, a1] = historico[historico.length - 1] || [agora, meta];
+        const [t0, a0] = historico[0] || [t1, a1];
+        const v = t1 > t0 ? ((a1 - a0) / (t1 - t0)) * 1000 : 0;
+        vel = agora - t1 > 80 ? 0 : Math.max(-900, Math.min(900, v));
+        semCliqueAte = agora + 350; // o clique que vem junto com o soltar não abre o site
+        roda.classList.remove('arrastando');
+      }
       arrasto = null;
-      roda.classList.remove('arrastando');
     };
     roda.addEventListener('pointerup', solta);
     roda.addEventListener('pointercancel', solta);
-    roda.addEventListener('click', (e) => { if (acabouDeArrastar) { e.preventDefault(); acabouDeArrastar = false; } }, true);
+    roda.addEventListener('click', (e) => { if (performance.now() < semCliqueAte) e.preventDefault(); }, true);
 
     // Com o mouse em cima de um site, a roda espera; com o teclado, o site focado vem para a frente.
     roda.addEventListener('pointerover', (e) => { sobre = !!e.target.closest('.peca'); });
     roda.addEventListener('pointerleave', () => { sobre = false; });
     roda.addEventListener('focusin', (e) => {
       const i = itens.indexOf(e.target.closest('.peca'));
-      if (i >= 0) { alvo = (-i * 360) / itens.length; liga(); }
+      if (i < 0) return;
+      alvo = (-i * 360) / itens.length;
+      liga();
+      // O site focado vai para a frente, na parte de baixo da roda: a roda inteira precisa estar na tela.
+      const r = roda.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) roda.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
     roda.addEventListener('focusout', (e) => { if (!roda.contains(e.relatedTarget)) alvo = null; });
 
