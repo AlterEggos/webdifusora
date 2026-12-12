@@ -9,20 +9,21 @@
   calmo.addEventListener?.('change', () => location.reload());
 
   const limita = (v) => Math.min(1, Math.max(0, v));
-  const suave = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
-  // Abertura: os celulares rolam os sites sozinhos, então há um botão para parar.
-  const parede = document.querySelector('.parede');
-  const pausa = document.querySelector('.parede-bloco .pausa');
-  if (parede && pausa && anima) {
-    pausa.hidden = false;
-    pausa.addEventListener('click', () => {
-      const parada = parede.classList.toggle('parada');
-      const nome = parada ? 'Continuar a rolagem dos sites' : 'Pausar a rolagem dos sites';
-      pausa.toggleAttribute('data-parada', parada);
-      pausa.setAttribute('aria-label', nome);
-      pausa.title = nome;
-    });
+  // Sites que rolam sozinhos (na abertura da página inicial e na do projeto): um botão para parar.
+  if (anima) {
+    for (const botao of document.querySelectorAll('.pausa[data-controla]')) {
+      const alvo = document.getElementById(botao.dataset.controla);
+      if (!alvo) continue;
+      botao.hidden = false;
+      botao.addEventListener('click', () => {
+        const parada = alvo.classList.toggle('parada');
+        const nome = botao.getAttribute('aria-label').replace(/^(Pausar|Continuar)/, parada ? 'Continuar' : 'Pausar');
+        botao.toggleAttribute('data-parada', parada);
+        botao.setAttribute('aria-label', nome);
+        botao.title = nome;
+      });
+    }
   }
 
   // Roda de projetos: giram sozinhos, devagar, em volta do título, e podem ser arrastados.
@@ -174,81 +175,23 @@
     desenhar();
   }
 
-  const trilho = document.querySelector('.trilho');
-  const fixo = trilho?.querySelector('.trilho-fixo');
-  const imgsTrilho = trilho ? [...trilho.querySelectorAll('img[data-pan]')] : [];
-  let distancias = new Map();
-  let curso = 0;
-
-  function medir() {
-    if (!anima) return;
-    distancias = new Map();
-    for (const img of document.querySelectorAll('img[data-pan]')) {
-      if (img.offsetParent) distancias.set(img, Math.max(0, img.offsetHeight - img.parentElement.clientHeight));
-    }
-    if (trilho) {
-      const maior = Math.max(0, ...imgsTrilho.map((img) => distancias.get(img) || 0));
-      curso = Math.round(maior * 0.8); // a página rola um pouco menos que o site: percorrer não cansa
-      trilho.style.height = `${fixo.offsetHeight + curso}px`;
-    }
-  }
-
-  function move(img, t) {
-    const d = distancias.get(img);
-    if (d) img.style.transform = `translate3d(0, ${(-d * t).toFixed(1)}px, 0)`;
-  }
-
-  function quadro() {
-    const vh = innerHeight;
-    if (trilho && curso) {
-      const t = limita(-trilho.getBoundingClientRect().top / curso);
-      trilho.style.setProperty('--prog', t.toFixed(4));
-      for (const img of imgsTrilho) move(img, t);
-    }
-  }
-
-  let pedido = 0;
-  function agenda() {
-    if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; quadro(); });
-  }
-
-  // Página do projeto, tela estreita: os botões Celular e Computador escolhem qual retrato aparece.
-  const vitrine = document.querySelector('.vitrine');
-  const grupo = vitrine?.querySelector('.vistas');
-  if (grupo) {
-    const escolhe = (vista) => {
-      vitrine.dataset.vista = vista;
-      for (const b of grupo.querySelectorAll('.vista')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
-      medir();
-      agenda();
+  // Página do projeto: os celulares deslizam em ritmos diferentes enquanto a página desce.
+  const fileira = document.querySelector('.telas-cel');
+  if (fileira && anima) {
+    const celulares = [...fileira.children];
+    const ritmos = [-36, 28, -18, 40, -28, 22];
+    let pedido = 0;
+    const quadro = () => {
+      pedido = 0;
+      const r = fileira.getBoundingClientRect(), vh = innerHeight;
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      const passo = limita((vh - r.top) / (vh + r.height)) * 2 - 1; // -1 entrando, 1 saindo
+      const fator = innerWidth < 760 ? 0.5 : 1;
+      celulares.forEach((li, i) => li.style.setProperty('--par', `${(passo * ritmos[i % ritmos.length] * fator).toFixed(1)}px`));
     };
-    grupo.hidden = false;
-    escolhe('celular');
-    grupo.addEventListener('click', (e) => {
-      const botao = e.target.closest('.vista');
-      if (botao) escolhe(botao.dataset.vista);
-    });
-  }
-
-  if (anima) {
-    medir();
-    quadro();
+    const agenda = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
     addEventListener('scroll', agenda, { passive: true });
-    addEventListener('resize', () => { medir(); agenda(); });
-    for (const img of document.querySelectorAll('img[data-pan]')) {
-      if (!img.complete) img.addEventListener('load', () => { medir(); agenda(); }, { once: true });
-    }
-  } else if (vitrine) {
-    // Sem animação, na tela larga o celular para na altura do computador: marca o corte para mostrar o aviso.
-    const janelas = [...vitrine.querySelectorAll('.janela')];
-    const corte = () => {
-      for (const j of janelas) {
-        const img = j.querySelector('img');
-        if (img) j.classList.toggle('cortada', img.getBoundingClientRect().bottom > j.getBoundingClientRect().bottom + 2);
-      }
-    };
-    for (const j of janelas) j.querySelector('img')?.addEventListener('load', corte);
-    new ResizeObserver(corte).observe(vitrine);
-    corte();
+    addEventListener('resize', agenda);
+    quadro();
   }
 })();

@@ -98,16 +98,44 @@ async function derivado(de, para, largura, alturaMax) {
   return { w: m.width, h: m.height };
 }
 
+// Recorta o retrato da página inteira em "telas" (o que cabe numa tela de cada aparelho), espalhadas
+// de cima a baixo. Ficam em tela-pc-1.webp, tela-cel-1.webp... e são refeitas quando o retrato muda.
+async function telas(de, dir, prefixo, altTela, maximo, largura) {
+  if (!fs.existsSync(de)) return [];
+  const { width, height } = await sharp(de).metadata();
+  const n = Math.max(1, Math.min(maximo, Math.floor(height / altTela)));
+  const saida = [];
+  for (let k = 0; k < n; k++) {
+    const arquivo = `${prefixo}-${k + 1}.webp`, para = path.join(dir, arquivo);
+    const topo = n === 1 ? 0 : Math.round((k * (height - altTela)) / (n - 1));
+    if (!fs.existsSync(para) || fs.statSync(para).mtimeMs < fs.statSync(de).mtimeMs) {
+      await sharp(de).extract({ left: 0, top: topo, width, height: Math.min(altTela, height - topo) }).resize({ width: largura }).webp({ quality: 76 }).toFile(para);
+    }
+    const m = await sharp(para).metadata();
+    saida.push({ arquivo, w: m.width, h: m.height });
+  }
+  for (const f of fs.readdirSync(dir)) {
+    const num = f.match(new RegExp(`^${prefixo}-(\\d+)\\.webp$`));
+    if (num && +num[1] > n) fs.rmSync(path.join(dir, f));
+  }
+  return saida;
+}
+
 for (const p of lista) {
   const dir = path.join(SITE, 'capturas', p.slug);
   Object.assign(p, await coresDe(p.slug), p.cores || {});
   p.mural = await derivado(path.join(dir, 'desktop.webp'), path.join(dir, 'mural.webp'), 720, 2880);
   fs.rmSync(path.join(dir, 'palco.webp'), { force: true });
   p.palcoCel = await derivado(path.join(dir, 'mobile.webp'), path.join(dir, 'palco-cel.webp'), 420, 5600);
+  p.telasPc = await telas(path.join(dir, 'desktop.webp'), dir, 'tela-pc', 900, 6, 900);
+  p.telasCel = await telas(path.join(dir, 'mobile.webp'), dir, 'tela-cel', 1688, 6, 390);
 }
 fs.writeFileSync(path.join(SITE, 'assets/site.css'), fs.readFileSync('estilo.css', 'utf8')
   + '\n/* Cores de cada projeto, tiradas do próprio site pelo montar.mjs. */\n'
-  + lista.map((p) => `.p-${p.slug} { --luz-p: ${p.luz}; --tom: ${p.tom}; }`).join('\n') + '\n');
+  + lista.map((p) => {
+    const segundos = (img, porTela) => (img ? Math.round(Math.min(64, Math.max(16, (img.h / img.w) * porTela))) : 30);
+    return `.p-${p.slug} { --luz-p: ${p.luz}; --tom: ${p.tom}; --dur-pc: ${segundos(p.cap?.desktop, 8)}s; --dur-cel: ${segundos(p.cap?.mobile, 3.2)}s; }`;
+  }).join('\n') + '\n');
 
 const noAr = lista.filter((p) => p.url).length;
 const datas = lista.map((p) => p.cap?.data).filter(Boolean).sort();
@@ -172,15 +200,6 @@ function rodapeHtml(raiz) {
 `;
 }
 
-function barraHtml(p, comLink) {
-  const direita = p.url
-    ? (comLink
-      ? `<a class="abrir no-ar" href="${p.url}" ${ABRE_FORA} aria-label="Abrir ${esc(p.dom)} em outra aba">Abrir o site${SETA}</a>`
-      : '<span class="no-ar">No ar</span>')
-    : '<span class="fora-do-ar">Uso interno</span>';
-  return `<div class="barra"><span class="endereco">${p.dom ? esc(p.dom) : 'sem endereço público'}</span>${direita}</div>`;
-}
-
 // ---------- contato ----------
 function contatoHtml() {
   const c = config.contato || {};
@@ -211,10 +230,10 @@ function paredeHtml() {
   const escolhidos = (config.destaques || []).map((s) => lista.find((p) => p.slug === s && p.palcoCel)).filter(Boolean).slice(0, 3);
   if (!escolhidos.length) return '';
   return `<div class="parede-bloco">
-        <div class="parede" aria-hidden="true">
+        <div class="parede" id="parede" aria-hidden="true">
           ${escolhidos.map((p, i) => `<div class="tel"><img src="capturas/${p.slug}/palco-cel.webp" width="${p.palcoCel.w}" height="${p.palcoCel.h}" alt=""${i === 1 ? ' fetchpriority="high"' : ''} decoding="async"></div>`).join('\n          ')}
         </div>
-        <button class="pausa" type="button" aria-label="Pausar a rolagem dos sites" title="Pausar a rolagem dos sites" hidden><svg class="icone-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="icone-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.7.7 0 0 0 1.06.6l7.6-4.8a.7.7 0 0 0 0-1.2l-7.6-4.8A.7.7 0 0 0 5 3.2Z"/></svg></button>
+        <button class="pausa" type="button" data-controla="parede" aria-controls="parede" aria-label="Pausar a rolagem dos sites" title="Pausar a rolagem dos sites" hidden><svg class="icone-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="icone-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.7.7 0 0 0 1.06.6l7.6-4.8a.7.7 0 0 0 0-1.2l-7.6-4.8A.7.7 0 0 0 5 3.2Z"/></svg></button>
       </div>`;
 }
 
@@ -322,58 +341,67 @@ lista.forEach((p, i) => {
   const raiz = '../../';
   const cap = p.cap || {};
   const quando = cap.data ? dataBR(cap.data) : null;
-  const notaCorte = (c) => (c?.cortada ? ' O retrato mostra o começo da página. No site, ela continua mais abaixo.' : '');
+  const icones = '<svg class="icone-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="icone-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.7.7 0 0 0 1.06.6l7.6-4.8a.7.7 0 0 0 0-1.2l-7.6-4.8A.7.7 0 0 0 5 3.2Z"/></svg>';
+  const abrir = (classe) => p.url ? `<a class="${classe}" href="${p.url}" ${ABRE_FORA}>Abrir ${esc(p.dom)}${SETA}<span class="so-leitor"> (abre em outra aba)</span></a>` : '';
 
-  const figura = (tipo, rotulo, img, nota) => img ? `<figure class="${tipo}" id="v-${tipo}">
-          <figcaption>${rotulo === 'no computador' ? 'No computador' : 'No celular'}</figcaption>
-          <div class="janela">
-            ${barraHtml(p, true)}
-            <div class="visor"><img data-pan src="${raiz}capturas/${p.slug}/${tipo === 'computador' ? 'desktop' : 'mobile'}.webp" width="${img.w}" height="${img.h}" alt="Página inicial de ${esc(p.nome)} ${rotulo}" decoding="async"></div>
-          </div>
-          ${tipo === 'celular' ? `<p class="nota${nota ? ' sempre' : ''}">${nota || 'O retrato mostra o começo da página. No site, ela continua mais abaixo.'}</p>` : nota ? `<p class="nota sempre">${nota}</p>` : ''}
-        </figure>` : '';
-  const computador = figura('computador', 'no computador', cap.desktop, notaCorte(cap.desktop).trim());
-  const celular = figura('celular', 'no celular', cap.mobile, notaCorte(cap.mobile).trim());
-  // Na tela estreita, um retrato por vez: os botões escolhem qual. Na tela larga, os dois ficam lado a lado.
-  const vistas = cap.desktop && cap.mobile ? `<div class="vistas" role="group" aria-label="Versão do site" hidden>
-          <button class="vista" type="button" data-vista="celular" aria-pressed="true" aria-controls="v-celular">Celular</button>
-          <button class="vista" type="button" data-vista="computador" aria-pressed="false" aria-controls="v-computador">Computador</button>
-        </div>` : '';
+  // Abertura: o site rola sozinho numa janela de computador, com o celular na frente.
+  const palco = cap.desktop || cap.mobile ? `<div class="palco-bloco">
+        <div class="palco" id="palco">
+          ${cap.desktop ? `<div class="janela palco-pc">
+            <div class="barra"><span class="endereco">${esc(p.dom || 'uso interno')}</span></div>
+            <div class="visor"><img src="${raiz}capturas/${p.slug}/desktop.webp" width="${cap.desktop.w}" height="${cap.desktop.h}" alt="Página inicial de ${esc(p.nome)} no computador" fetchpriority="high" decoding="async"></div>
+          </div>` : ''}
+          ${p.palcoCel ? `<div class="tel palco-cel"><div class="visor"><img src="${raiz}capturas/${p.slug}/palco-cel.webp" width="${p.palcoCel.w}" height="${p.palcoCel.h}" alt="Página inicial de ${esc(p.nome)} no celular" decoding="async"></div></div>` : ''}
+        </div>
+        <div class="palco-pe">
+          <button class="pausa" type="button" data-controla="palco" aria-controls="palco" aria-label="Pausar a rolagem do site" title="Pausar a rolagem do site" hidden>${icones}</button>
+          ${quando ? `<p>Retrato da página inicial em ${quando}.</p>` : ''}
+        </div>
+      </div>` : '';
 
-  const ficha = [
-    ['Para', esc(p.rotulo || TIPOS[p.tipo][0])],
-    ['Retrato', quando ? `Página inicial em ${quando}` : 'Sem data'],
-  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const telasPc = p.telasPc.length ? `<section class="telas" aria-labelledby="t-pc">
+    <div class="miolo">
+      <h2 id="t-pc">No computador</h2>
+      <p class="apoio">A página inicial, de cima a baixo, no tamanho de uma tela de notebook.</p>
+      <ol class="telas-pc">
+        ${p.telasPc.map((t, k) => `<li><img src="${raiz}capturas/${p.slug}/${t.arquivo}" width="${t.w}" height="${t.h}" alt="${esc(p.nome)} no computador, tela ${k + 1} de ${p.telasPc.length}" loading="lazy" decoding="async"></li>`).join('\n        ')}
+      </ol>
+    </div>
+  </section>` : '';
+  const telasCel = p.telasCel.length ? `<section class="telas" aria-labelledby="t-cel">
+    <div class="miolo">
+      <h2 id="t-cel">No celular</h2>
+      <p class="apoio">A mesma página, do jeito que aparece num celular.</p>
+      <ol class="telas-cel">
+        ${p.telasCel.map((t, k) => `<li><div class="tel"><img src="${raiz}capturas/${p.slug}/${t.arquivo}" width="${t.w}" height="${t.h}" alt="${esc(p.nome)} no celular, tela ${k + 1} de ${p.telasCel.length}" loading="lazy" decoding="async"></div></li>`).join('\n        ')}
+      </ol>
+    </div>
+  </section>` : '';
+
   const vizinho = (q, rotulo, classe) => `<a class="viz ${classe}" href="../${q.slug}/">${q.cap ? `<img src="${raiz}capturas/${q.slug}/card.webp" width="960" height="600" alt="" loading="lazy" decoding="async">` : ''}<span><small>${rotulo}</small><strong>${esc(q.nome)}</strong></span></a>`;
 
   const html = `${cabecaHtml({ titulo: `${p.nome}: ${TIPOS[p.tipo][0].toLowerCase()} feito pela Webdifusora`, descricao: p.oque, raiz, caminho: `projetos/${p.slug}/`, imagem: p.cap ? `capturas/${p.slug}/card.webp` : null })}
 <body class="pagina-projeto p-${p.slug}">
 ${topoHtml(raiz, '')}
 <main id="conteudo">
-  <div class="miolo">
-    <a class="voltar" href="${raiz}#${p.slug}">Voltar para todos os projetos</a>
-    <header class="cabeca">
-      <div>
-        <h1>${esc(p.nome)}</h1>
-        <p class="descricao">${esc(p.oque)}</p>
-        <dl class="fichinha">${ficha}</dl>
-      </div>
-      ${p.url ? `<a class="botao" href="${p.url}" ${ABRE_FORA}>Abrir o site original${SETA}<span class="so-leitor"> (abre em outra aba)</span></a>` : ''}
-    </header>
-  </div>
-  <section class="trilho" aria-label="Página inicial de ${esc(p.nome)}">
-    <div class="trilho-fixo">
-      <div class="miolo">
-        <div class="vitrine">
-          ${vistas}
-          ${computador}
-          ${celular}
-        </div>
-        <div class="trilho-pe" aria-hidden="true"><div class="progresso"><span></span></div><p class="dica">Role a página para percorrer o site.</p></div>
+  <div class="projeto-abertura">
+    <div class="miolo">
+      <a class="voltar" href="${raiz}#${p.slug}">Todos os projetos</a>
+      <div class="projeto-grade">
+        <header class="cabeca">
+          <h1>${esc(p.nome)}</h1>
+          <p class="area">${esc(p.rotulo || TIPOS[p.tipo][0])}</p>
+          <p class="descricao">${esc(p.oque)}</p>
+          ${abrir('botao')}
+        </header>
+        ${palco}
       </div>
     </div>
-  </section>
+  </div>
+  ${telasPc}
+  ${telasCel}
   <div class="miolo">
+    ${p.url ? `<p class="fecho">${abrir('botao')}</p>` : ''}
     <nav class="vizinhos" aria-label="Outros projetos">
       ${vizinho(ant, 'Projeto anterior', 'ant')}
       ${vizinho(prox, 'Próximo projeto', 'prox')}
