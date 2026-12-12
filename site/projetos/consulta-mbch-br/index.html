@@ -10,7 +10,10 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Consulta MBCH-BR: site feito pela Webdifusora">
 <meta property="og:description" content="Portal da consulta pública sobre a Metodologia Brasileira de Créditos Hídricos, do Instituto Veadeiros, em português, inglês e espanhol, com os documentos e o arquivo da consulta nacional.">
-
+<link rel="canonical" href="https://www.videodifusora.com.br/projetos/consulta-mbch-br/">
+<meta property="og:url" content="https://www.videodifusora.com.br/projetos/consulta-mbch-br/">
+<meta property="og:image" content="https://www.videodifusora.com.br/capturas/consulta-mbch-br/card.webp">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fontes/unbounded-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,7 +29,6 @@
       <ul class="menu">
         <li class="fica"><a href="../../#projetos">Projetos</a></li>
         <li><a href="../../#servicos">Serviços</a></li>
-        <li><a href="../../#quem-faz">Quem faz</a></li>
         <li class="fica"><a href="../../#contato">Contato</a></li>
       </ul>
     </nav>
@@ -39,28 +41,30 @@
       <div>
         <h1>Consulta MBCH-BR</h1>
         <p class="descricao">Portal da consulta pública sobre a Metodologia Brasileira de Créditos Hídricos, do Instituto Veadeiros, em português, inglês e espanhol, com os documentos e o arquivo da consulta nacional.</p>
-        <dl class="fichinha"><dt>Tipo</dt><dd>Site</dd><dt>Feito por</dt><dd>Victor Spencer</dd><dt>Endereço</dt><dd><a href="https://mchbr.com.br" target="_blank" rel="noopener">mchbr.com.br</a></dd></dl>
+        <dl class="fichinha"><dt>Para</dt><dd>Consulta pública</dd><dt>Retrato</dt><dd>Página inicial em 11/12/2026</dd></dl>
       </div>
       <a class="botao" href="https://mchbr.com.br" target="_blank" rel="noopener">Abrir o site original<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </header>
     <div class="vitrine">
-      <figure class="computador">
+      <div class="vistas" role="group" aria-label="Versão do site" hidden>
+        <button class="vista" type="button" data-vista="celular" aria-pressed="true" aria-controls="v-celular">Celular</button>
+        <button class="vista" type="button" data-vista="computador" aria-pressed="false" aria-controls="v-computador">Computador</button>
+      </div>
+      <figure class="computador" id="v-computador">
+        <figcaption>No computador</figcaption>
         <div class="janela">
           <div class="barra"><span class="endereco">mchbr.com.br</span><a class="abrir no-ar" href="https://mchbr.com.br" target="_blank" rel="noopener" aria-label="Abrir mchbr.com.br em outra aba">Abrir o site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-          <div class="rolagem" tabindex="0" role="region" aria-label="Página inicial no computador. Role para ver até o fim.">
-            <img src="../../capturas/consulta-mbch-br/desktop.webp" width="1440" height="5851" alt="Página inicial de Consulta MBCH-BR no computador" decoding="async">
-          </div>
+          <img src="../../capturas/consulta-mbch-br/desktop.webp" width="1440" height="5851" alt="Página inicial de Consulta MBCH-BR no computador" decoding="async">
         </div>
-        <button class="expandir" type="button" aria-expanded="false">Ver a página inteira</button>
-        <figcaption>Página inicial no computador, como estava em 11/12/2026. <span class="dica-rolar"> Role dentro da janela para ver até o fim.</span></figcaption>
+        
       </figure>
-      <figure class="celular">
+      <figure class="celular" id="v-celular">
+        <figcaption>No celular</figcaption>
         <div class="janela">
-          <div class="rolagem" tabindex="0" role="region" aria-label="Página inicial no celular. Role para ver até o fim.">
-            <img src="../../capturas/consulta-mbch-br/mobile.webp" width="780" height="12800" alt="Página inicial de Consulta MBCH-BR no celular" loading="lazy" decoding="async">
-          </div>
+          <div class="barra"><span class="endereco">mchbr.com.br</span><a class="abrir no-ar" href="https://mchbr.com.br" target="_blank" rel="noopener" aria-label="Abrir mchbr.com.br em outra aba">Abrir o site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+          <img src="../../capturas/consulta-mbch-br/mobile.webp" width="780" height="12800" alt="Página inicial de Consulta MBCH-BR no celular" decoding="async">
         </div>
-        <figcaption>No celular. O retrato mostra o começo da página, e o site continua mais abaixo.</figcaption>
+        <p class="nota sempre">O retrato mostra o começo da página. No site, ela continua mais abaixo.</p>
       </figure>
     </div>
     <nav class="vizinhos" aria-label="Outros projetos">
@@ -71,8 +75,8 @@
 </main>
 <footer class="rodape">
   <div class="miolo">
-    <p>© 2026 Webdifusora. Felipe e Victor Spencer.</p>
-    <p>As páginas mostradas aqui são retratos da página inicial de cada site, tirados em 12/12/2026. Cada site pertence a quem o encomendou.</p>
+    <p>© 2026 Webdifusora.</p>
+    <p>As páginas mostradas aqui são retratos da página inicial de cada site, tirados em 11/12/2026. Cada site pertence a quem o encomendou.</p>
   </div>
 </footer>
 <script src="../../assets/site.js" defer></script>

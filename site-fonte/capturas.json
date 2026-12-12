@@ -1,26 +1,4 @@
 {
-  "velocimetro": {
-    "data": "2026-11-26",
-    "desktop": {
-      "w": 1280,
-      "h": 800,
-      "cortada": false
-    },
-    "origem": "imagem fixa (1280x800)"
-  },
-  "oleiro": {
-    "data": "2026-12-12",
-    "desktop": {
-      "w": 1440,
-      "h": 900,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 1328,
-      "cortada": false
-    }
-  },
   "instituto-veadeiros": {
     "data": "2026-12-11",
     "desktop": {
@@ -86,19 +64,6 @@
       "cortada": true
     }
   },
-  "vovo-sou-eu": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 900,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 1328,
-      "cortada": false
-    }
-  },
   "furmiga-dub": {
     "data": "2026-12-11",
     "desktop": {
@@ -110,19 +75,6 @@
       "w": 780,
       "h": 12800,
       "cortada": true
-    }
-  },
-  "projecionista": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 900,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 1328,
-      "cortada": false
     }
   },
   "eduardo-suplicy": {
@@ -161,84 +113,6 @@
     "mobile": {
       "w": 780,
       "h": 11516,
-      "cortada": false
-    }
-  },
-  "global-eco-alliance": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 900,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 1328,
-      "cortada": false
-    }
-  },
-  "senado-2026": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 5686,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 12800,
-      "cortada": true
-    }
-  },
-  "amigos-ubuntu": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 7200,
-      "cortada": true
-    },
-    "mobile": {
-      "w": 780,
-      "h": 12800,
-      "cortada": true
-    }
-  },
-  "fdmeme": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 4371,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 4738,
-      "cortada": false
-    }
-  },
-  "ascii-cam": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 1264,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 2360,
-      "cortada": false
-    }
-  },
-  "quantos-dias": {
-    "data": "2026-12-11",
-    "desktop": {
-      "w": 1440,
-      "h": 900,
-      "cortada": false
-    },
-    "mobile": {
-      "w": 780,
-      "h": 1328,
       "cortada": false
     }
   }

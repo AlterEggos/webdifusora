@@ -1,33 +1,33 @@
-// Filtro da grade de projetos. Sem JavaScript, a grade mostra tudo e os botões ficam escondidos.
+// Página do projeto, na tela estreita: os botões Celular e Computador escolhem qual retrato aparece.
+// Sem JavaScript, os dois aparecem um embaixo do outro.
 (() => {
-  const lista = document.querySelector('.filtros');
-  const grade = document.querySelector('.grade');
-  if (!lista || !grade) return;
-  lista.hidden = false;
-  const itens = [...grade.children];
-  const aviso = document.getElementById('filtro-aviso');
-  lista.addEventListener('click', (e) => {
-    const botao = e.target.closest('.filtro');
-    if (!botao) return;
-    const tipo = botao.dataset.tipo;
-    for (const b of lista.querySelectorAll('.filtro')) b.setAttribute('aria-pressed', String(b === botao));
-    let n = 0;
-    for (const li of itens) {
-      const mostra = tipo === 'todos' || li.dataset.tipo === tipo;
-      li.hidden = !mostra;
-      if (mostra) n++;
-    }
-    if (aviso) aviso.textContent = `${n} ${n === 1 ? 'projeto' : 'projetos'} na lista.`;
+  const vitrine = document.querySelector('.vitrine');
+  const grupo = vitrine && vitrine.querySelector('.vistas');
+  if (!grupo) return;
+  const escolhe = (vista) => {
+    vitrine.dataset.vista = vista;
+    for (const b of grupo.querySelectorAll('.vista')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
+  };
+  grupo.hidden = false;
+  escolhe('celular');
+  grupo.addEventListener('click', (e) => {
+    const botao = e.target.closest('.vista');
+    if (botao) escolhe(botao.dataset.vista);
   });
 })();
 
-// No celular, o retrato do computador começa recortado; o botão mostra a página inteira.
-document.querySelectorAll('.expandir').forEach((botao) => {
-  botao.addEventListener('click', () => {
-    const figura = botao.closest('figure');
-    const aberta = figura.classList.toggle('aberta');
-    botao.setAttribute('aria-expanded', String(aberta));
-    botao.textContent = aberta ? 'Recolher a página' : 'Ver a página inteira';
-    if (!aberta) figura.scrollIntoView({ block: 'nearest' });
-  });
-});
+// Marca a janela cujo retrato foi cortado pelo espaço disponível, para mostrar o degradê e o aviso.
+(() => {
+  const janelas = [...document.querySelectorAll('.vitrine .janela')];
+  if (!janelas.length) return;
+  const mede = () => {
+    for (const j of janelas) {
+      const img = j.querySelector('img');
+      if (img) j.classList.toggle('cortada', img.getBoundingClientRect().bottom > j.getBoundingClientRect().bottom + 2);
+    }
+  };
+  for (const j of janelas) j.querySelector('img')?.addEventListener('load', mede);
+  addEventListener('resize', mede);
+  new ResizeObserver(mede).observe(document.querySelector('.vitrine'));
+  mede();
+})();

@@ -15,7 +15,6 @@ const avisos = [];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dominio = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 const dataBR = (iso) => iso.split('-').reverse().join('/');
-const QUEM = { f: 'Felipe Spencer', v: 'Victor Spencer', fv: 'Felipe e Victor Spencer' };
 const TIPOS = { site: ['Site', 'Sites'], aplicativo: ['Aplicativo', 'Aplicativos'], sistema: ['Sistema', 'Sistemas'], jogo: ['Jogo', 'Jogos'] };
 const SETA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ABRE_FORA = 'target="_blank" rel="noopener"';
@@ -82,7 +81,6 @@ function topoHtml(raiz, atual) {
       <ul class="menu">
         ${item('#projetos', 'Projetos', true)}
         ${item('#servicos', 'Serviços')}
-        ${item('#quem-faz', 'Quem faz')}
         ${item('#contato', 'Contato', true)}
       </ul>
     </nav>
@@ -93,7 +91,7 @@ function topoHtml(raiz, atual) {
 function rodapeHtml(raiz) {
   return `<footer class="rodape">
   <div class="miolo">
-    <p>© ${new Date().getFullYear()} Webdifusora. Felipe e Victor Spencer.</p>
+    <p>© ${new Date().getFullYear()} Webdifusora.</p>
     <p>As páginas mostradas aqui são retratos da página inicial de cada site${ultimaData ? `, tirados em ${dataBR(ultimaData)}` : ''}. Cada site pertence a quem o encomendou.</p>
   </div>
 </footer>
@@ -117,6 +115,10 @@ function contatoHtml() {
   const c = config.contato || {};
   const itens = [];
   if (c.email) itens.push(`<li><a class="botao" href="mailto:${esc(c.email)}">Escrever para ${esc(c.email)}</a></li>`);
+  if (c.telefone) {
+    const numero = String(c.telefone).replace(/\D/g, '');
+    itens.push(`<li><a class="botao${itens.length ? ' claro' : ''}" href="tel:+55${numero}">Ligar para ${esc(c.telefone)}</a></li>`);
+  }
   if (c.whatsapp) {
     const numero = String(c.whatsapp).replace(/\D/g, '');
     itens.push(`<li><a class="botao claro" href="https://wa.me/${numero}" ${ABRE_FORA}>Conversar no WhatsApp${SETA}</a></li>`);
@@ -126,57 +128,57 @@ function contatoHtml() {
     itens.push(`<li><a class="botao claro" href="https://www.instagram.com/${esc(user)}/" ${ABRE_FORA}>@${esc(user)} no Instagram${SETA}</a></li>`);
   }
   if (!itens.length) {
-    avisos.push('contato vazio: preencha email/whatsapp em config.json');
+    avisos.push('contato vazio: preencha email, telefone ou whatsapp em config.json');
     return '<p class="pendente">Falta preencher o e-mail e o WhatsApp de contato em <code>site-fonte/config.json</code>. Este aviso some quando eles forem preenchidos.</p>';
   }
   return `<ul class="contato-lista">${itens.join('')}</ul>`;
 }
 
 // ---------- página inicial ----------
+// Três janelas sobrepostas na abertura, com os projetos de config.destaques.
+function mosaicoHtml() {
+  const escolhidos = (config.destaques || []).map((s) => lista.find((p) => p.slug === s && p.cap)).filter(Boolean).slice(0, 3);
+  if (!escolhidos.length) return '';
+  return `<div class="mosaico" aria-hidden="true">
+        ${escolhidos.map((p, i) => `<div class="janela">${barraHtml(p, false)}<div class="tela"><img src="capturas/${p.slug}/card.webp" width="960" height="600" alt="" ${i === escolhidos.length - 1 ? 'fetchpriority="high"' : ''} decoding="async"></div></div>`).join('\n        ')}
+      </div>`;
+}
+
 function cartaoHtml(p, i) {
   const img = p.cap
     ? `<img src="capturas/${p.slug}/card.webp" width="960" height="600" alt="" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
     : '';
-  return `      <li data-tipo="${p.tipo}">
+  return `      <li>
         <a class="projeto" href="projetos/${p.slug}/">
           <div class="janela">
             ${barraHtml(p, false)}
             <div class="tela">${img}</div>
           </div>
           <h3>${esc(p.nome)}</h3>
-          <p class="sobre">${TIPOS[p.tipo][0]} de ${QUEM[p.quem]}</p>
+          <p class="sobre">${esc(p.rotulo || TIPOS[p.tipo][0])}</p>
         </a>
       </li>`;
 }
 
-const conta = (t) => lista.filter((p) => p.tipo === t).length;
-const filtros = [`<li><button class="filtro" type="button" aria-pressed="true" data-tipo="todos">Todos <span>${lista.length}</span></button></li>`]
-  .concat(Object.keys(TIPOS).filter(conta).map((t) => `<li><button class="filtro" type="button" aria-pressed="false" data-tipo="${t}">${TIPOS[t][1]} <span>${conta(t)}</span></button></li>`));
-
-const descricaoSite = `Portfólio da Webdifusora, estúdio de Felipe e Victor Spencer: ${lista.length} projetos entre sites, aplicativos, sistemas e jogos.`;
+const descricaoSite = 'Portfólio da Webdifusora: sites, aplicativos e sistemas para instituições, campanhas, artistas e movimentos. Veja alguns dos nossos projetos.';
 const index = `${cabecaHtml({ titulo: 'Webdifusora: sites, aplicativos e sistemas', descricao: descricaoSite, raiz: '', caminho: '', imagem: lista[0]?.cap ? `capturas/${lista[0].slug}/card.webp` : null })}
 <body>
 ${topoHtml('', '')}
 <main id="conteudo">
   <section class="abertura">
     <div class="miolo">
-      <h1>${esc(config.abertura.titulo)}</h1>
-      <p>${esc(config.abertura.texto)}</p>
-      <ul class="numeros">
-        <li><strong>${lista.length}</strong> projetos</li>
-        <li><strong>${noAr}</strong> no ar agora</li>
-      </ul>
+      <div class="abertura-texto">
+        <h1>${esc(config.abertura.titulo)}</h1>
+        <p>${esc(config.abertura.texto)}</p>
+      </div>
+      ${mosaicoHtml()}
     </div>
   </section>
 
   <section class="secao" id="projetos" aria-labelledby="t-projetos">
     <div class="miolo">
-      <h2 id="t-projetos">Projetos</h2>
-      <p class="apoio">Clique num projeto para ver a página inicial inteira, no computador e no celular.</p>
-      <ul class="filtros" hidden aria-label="Filtrar por tipo">
-        ${filtros.join('\n        ')}
-      </ul>
-      <p id="filtro-aviso" class="so-leitor" aria-live="polite"></p>
+      <h2 id="t-projetos">Veja alguns dos nossos projetos</h2>
+      <p class="apoio">Abra um projeto para ver a página inicial inteira, no computador e no celular.</p>
       <ul class="grade">
 ${lista.map(cartaoHtml).join('\n')}
       </ul>
@@ -193,16 +195,6 @@ ${lista.map(cartaoHtml).join('\n')}
     </div>
   </section>
 
-  <section class="secao" id="quem-faz" aria-labelledby="t-quem">
-    <div class="miolo">
-      <h2 id="t-quem">Quem faz</h2>
-      <p class="apoio">A Webdifusora é feita por dois irmãos. Cada projeto diz quem fez.</p>
-      <div class="dupla">
-        ${config.pessoas.map((x) => { const letra = x.nome.startsWith('Felipe') ? 'f' : 'v'; const n = lista.filter((p) => p.quem.includes(letra)).length; return `<div><h3>${esc(x.nome)}</h3><p>${esc(x.texto)}</p><p class="conta">${n} projetos neste portfólio</p></div>`; }).join('\n        ')}
-      </div>
-    </div>
-  </section>
-
   <section class="secao" id="contato" aria-labelledby="t-contato">
     <div class="miolo">
       <h2 id="t-contato">Contato</h2>
@@ -214,6 +206,37 @@ ${lista.map(cartaoHtml).join('\n')}
 ${rodapeHtml('')}`;
 fs.writeFileSync(path.join(SITE, 'index.html'), index);
 
+// ---------- configuração da Vercel ----------
+// As páginas de projeto usam caminhos relativos (../../assets), então o endereço precisa terminar em barra.
+{
+  const host = config.siteUrl ? new URL(config.siteUrl).host : null;
+  const seguranca = [
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    { key: 'Permissions-Policy', value: 'geolocation=(), microphone=(), camera=(), payment=()' },
+    { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+    { key: 'Content-Security-Policy', value: "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" },
+  ];
+  const vercel = {
+    $schema: 'https://openapi.vercel.sh/vercel.json',
+    trailingSlash: true,
+    redirects: [
+      // Sem www vai para com www. O padrão /(.*) também pega "/" e os endereços terminados em barra.
+      ...(host && host.startsWith('www.') ? [{ source: '/(.*)', has: [{ type: 'host', value: host.slice(4) }], destination: `${config.siteUrl}/$1`, permanent: true }] : []),
+      // /projetos/ não tem página própria: leva à lista na página inicial.
+      { source: '/projetos/', destination: '/#projetos', permanent: false },
+    ],
+    headers: [
+      { source: '/(.*)', headers: seguranca },
+      { source: '/assets/fontes/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/capturas/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+      { source: '/assets/(site.css|site.js|logo-webdifusora.svg)', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }] },
+    ],
+  };
+  fs.writeFileSync(path.join(SITE, 'vercel.json'), JSON.stringify(vercel, null, 2) + '\n');
+}
+
 // ---------- uma página por projeto ----------
 fs.rmSync(path.join(SITE, 'projetos'), { recursive: true, force: true });
 lista.forEach((p, i) => {
@@ -222,31 +245,27 @@ lista.forEach((p, i) => {
   const raiz = '../../';
   const cap = p.cap || {};
   const quando = cap.data ? dataBR(cap.data) : null;
-  const notaCorte = (c) => (c?.cortada ? ' O retrato mostra o começo da página, e o site continua mais abaixo.' : '');
+  const notaCorte = (c) => (c?.cortada ? ' O retrato mostra o começo da página. No site, ela continua mais abaixo.' : '');
 
-  const computador = cap.desktop ? `<figure class="computador">
+  const figura = (tipo, rotulo, img, nota, preguica) => img ? `<figure class="${tipo}" id="v-${tipo}">
+        <figcaption>${rotulo === 'no computador' ? 'No computador' : 'No celular'}</figcaption>
         <div class="janela">
           ${barraHtml(p, true)}
-          <div class="rolagem" tabindex="0" role="region" aria-label="Página inicial no computador. Role para ver até o fim.">
-            <img src="${raiz}capturas/${p.slug}/desktop.webp" width="${cap.desktop.w}" height="${cap.desktop.h}" alt="Página inicial de ${esc(p.nome)} no computador" decoding="async">
-          </div>
+          <img src="${raiz}capturas/${p.slug}/${tipo === 'computador' ? 'desktop' : 'mobile'}.webp" width="${img.w}" height="${img.h}" alt="Página inicial de ${esc(p.nome)} ${rotulo}"${preguica ? ' loading="lazy"' : ''} decoding="async">
         </div>
-        ${cap.origem ? '' : '<button class="expandir" type="button" aria-expanded="false">Ver a página inteira</button>'}
-        <figcaption>${cap.origem ? `Tela de ${esc(p.nome)}${quando ? `, registrada em ${quando}` : ''}.` : `Página inicial no computador${quando ? `, como estava em ${quando}` : ''}. <span class="dica-rolar"> Role dentro da janela para ver até o fim.</span>${notaCorte(cap.desktop)}`}</figcaption>
+        ${tipo === 'celular' ? `<p class="nota${nota ? ' sempre' : ''}">${nota || 'O retrato mostra o começo da página. No site, ela continua mais abaixo.'}</p>` : nota ? `<p class="nota sempre">${nota}</p>` : ''}
       </figure>` : '';
-  const celular = cap.mobile ? `<figure class="celular">
-        <div class="janela">
-          <div class="rolagem" tabindex="0" role="region" aria-label="Página inicial no celular. Role para ver até o fim.">
-            <img src="${raiz}capturas/${p.slug}/mobile.webp" width="${cap.mobile.w}" height="${cap.mobile.h}" alt="Página inicial de ${esc(p.nome)} no celular" loading="lazy" decoding="async">
-          </div>
-        </div>
-        <figcaption>No celular.${notaCorte(cap.mobile)}</figcaption>
-      </figure>` : '';
+  const computador = figura('computador', 'no computador', cap.desktop, notaCorte(cap.desktop).trim(), false);
+  const celular = figura('celular', 'no celular', cap.mobile, notaCorte(cap.mobile).trim(), false);
+  // No celular, um retrato por vez: o botão escolhe qual. Na tela larga, os dois ficam lado a lado e os botões somem.
+  const vistas = cap.desktop && cap.mobile ? `<div class="vistas" role="group" aria-label="Versão do site" hidden>
+        <button class="vista" type="button" data-vista="celular" aria-pressed="true" aria-controls="v-celular">Celular</button>
+        <button class="vista" type="button" data-vista="computador" aria-pressed="false" aria-controls="v-computador">Computador</button>
+      </div>` : '';
 
   const ficha = [
-    ['Tipo', TIPOS[p.tipo][0]],
-    ['Feito por', QUEM[p.quem]],
-    ['Endereço', p.url ? `<a href="${p.url}" ${ABRE_FORA}>${esc(p.dom)}</a>` : 'Uso interno, sem endereço público'],
+    ['Para', esc(p.rotulo || TIPOS[p.tipo][0])],
+    ['Retrato', quando ? `Página inicial em ${quando}` : 'Sem data'],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 
   const html = `${cabecaHtml({ titulo: `${p.nome}: ${TIPOS[p.tipo][0].toLowerCase()} feito pela Webdifusora`, descricao: p.oque, raiz, caminho: `projetos/${p.slug}/`, imagem: p.cap ? `capturas/${p.slug}/card.webp` : null })}
@@ -264,6 +283,7 @@ ${topoHtml(raiz, '')}
       ${p.url ? `<a class="botao" href="${p.url}" ${ABRE_FORA}>Abrir o site original${SETA}</a>` : ''}
     </header>
     <div class="vitrine">
+      ${vistas}
       ${computador}
       ${celular}
     </div>

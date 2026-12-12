@@ -84,6 +84,16 @@ async function retrato(browser, p, modo) {
   await rolarAteOFim(page);
   await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
   await esconder(page, p);
+  // O que fica preso na parte de baixo da tela (barra de botões, aviso, botão de WhatsApp) sairia no meio do retrato
+  // da página inteira. Some só na hora da foto. O que fica preso no topo (o cabeçalho) continua.
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll('body *')) {
+      const cs = getComputedStyle(el);
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+      const r = el.getBoundingClientRect();
+      if (cs.position === 'fixed' && r.top > innerHeight * 0.4 && r.height < innerHeight * 0.6) el.style.setProperty('display', 'none', 'important');
+    }
+  });
   await page.waitForTimeout(1500);
   // Pausa vídeos no primeiro quadro visível e para o que fica girando, para o retrato sair estável.
   await page.evaluate(() => { document.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch {} }); });

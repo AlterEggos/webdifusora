@@ -10,7 +10,10 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Rede Projetemos: site feito pela Webdifusora">
 <meta property="og:description" content="Site da Rede Nacional de Projecionistas Livres, com galeria de projeções, envio de artes e cadastro na rede.">
-
+<link rel="canonical" href="https://www.videodifusora.com.br/projetos/projetemos/">
+<meta property="og:url" content="https://www.videodifusora.com.br/projetos/projetemos/">
+<meta property="og:image" content="https://www.videodifusora.com.br/capturas/projetemos/card.webp">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fontes/unbounded-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,7 +29,6 @@
       <ul class="menu">
         <li class="fica"><a href="../../#projetos">Projetos</a></li>
         <li><a href="../../#servicos">Serviços</a></li>
-        <li><a href="../../#quem-faz">Quem faz</a></li>
         <li class="fica"><a href="../../#contato">Contato</a></li>
       </ul>
     </nav>
@@ -39,28 +41,30 @@
       <div>
         <h1>Rede Projetemos</h1>
         <p class="descricao">Site da Rede Nacional de Projecionistas Livres, com galeria de projeções, envio de artes e cadastro na rede.</p>
-        <dl class="fichinha"><dt>Tipo</dt><dd>Site</dd><dt>Feito por</dt><dd>Felipe e Victor Spencer</dd><dt>Endereço</dt><dd><a href="https://www.projetemos.org" target="_blank" rel="noopener">projetemos.org</a></dd></dl>
+        <dl class="fichinha"><dt>Para</dt><dd>Rede de projecionistas</dd><dt>Retrato</dt><dd>Página inicial em 11/12/2026</dd></dl>
       </div>
       <a class="botao" href="https://www.projetemos.org" target="_blank" rel="noopener">Abrir o site original<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </header>
     <div class="vitrine">
-      <figure class="computador">
+      <div class="vistas" role="group" aria-label="Versão do site" hidden>
+        <button class="vista" type="button" data-vista="celular" aria-pressed="true" aria-controls="v-celular">Celular</button>
+        <button class="vista" type="button" data-vista="computador" aria-pressed="false" aria-controls="v-computador">Computador</button>
+      </div>
+      <figure class="computador" id="v-computador">
+        <figcaption>No computador</figcaption>
         <div class="janela">
           <div class="barra"><span class="endereco">projetemos.org</span><a class="abrir no-ar" href="https://www.projetemos.org" target="_blank" rel="noopener" aria-label="Abrir projetemos.org em outra aba">Abrir o site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-          <div class="rolagem" tabindex="0" role="region" aria-label="Página inicial no computador. Role para ver até o fim.">
-            <img src="../../capturas/projetemos/desktop.webp" width="1440" height="7200" alt="Página inicial de Rede Projetemos no computador" decoding="async">
-          </div>
+          <img src="../../capturas/projetemos/desktop.webp" width="1440" height="7200" alt="Página inicial de Rede Projetemos no computador" decoding="async">
         </div>
-        <button class="expandir" type="button" aria-expanded="false">Ver a página inteira</button>
-        <figcaption>Página inicial no computador, como estava em 11/12/2026. <span class="dica-rolar"> Role dentro da janela para ver até o fim.</span> O retrato mostra o começo da página, e o site continua mais abaixo.</figcaption>
+        <p class="nota sempre">O retrato mostra o começo da página. No site, ela continua mais abaixo.</p>
       </figure>
-      <figure class="celular">
+      <figure class="celular" id="v-celular">
+        <figcaption>No celular</figcaption>
         <div class="janela">
-          <div class="rolagem" tabindex="0" role="region" aria-label="Página inicial no celular. Role para ver até o fim.">
-            <img src="../../capturas/projetemos/mobile.webp" width="780" height="12800" alt="Página inicial de Rede Projetemos no celular" loading="lazy" decoding="async">
-          </div>
+          <div class="barra"><span class="endereco">projetemos.org</span><a class="abrir no-ar" href="https://www.projetemos.org" target="_blank" rel="noopener" aria-label="Abrir projetemos.org em outra aba">Abrir o site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+          <img src="../../capturas/projetemos/mobile.webp" width="780" height="12800" alt="Página inicial de Rede Projetemos no celular" decoding="async">
         </div>
-        <figcaption>No celular. O retrato mostra o começo da página, e o site continua mais abaixo.</figcaption>
+        <p class="nota sempre">O retrato mostra o começo da página. No site, ela continua mais abaixo.</p>
       </figure>
     </div>
     <nav class="vizinhos" aria-label="Outros projetos">
@@ -71,8 +75,8 @@
 </main>
 <footer class="rodape">
   <div class="miolo">
-    <p>© 2026 Webdifusora. Felipe e Victor Spencer.</p>
-    <p>As páginas mostradas aqui são retratos da página inicial de cada site, tirados em 12/12/2026. Cada site pertence a quem o encomendou.</p>
+    <p>© 2026 Webdifusora.</p>
+    <p>As páginas mostradas aqui são retratos da página inicial de cada site, tirados em 11/12/2026. Cada site pertence a quem o encomendou.</p>
   </div>
 </footer>
 <script src="../../assets/site.js" defer></script>

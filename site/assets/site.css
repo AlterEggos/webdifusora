@@ -29,7 +29,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
-body {
+body { min-height: 100dvh; display: flex; flex-direction: column;
   margin: 0;
   background: var(--papel);
   color: var(--tinta);
@@ -51,25 +51,33 @@ a:hover { color: var(--azul-escuro); }
 /* ---------- Topo ---------- */
 .topo { border-bottom: 1px solid var(--linha); background: var(--branco); }
 .topo .miolo { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; }
-.marca { display: inline-flex; align-items: center; }
+.marca { display: inline-flex; align-items: center; min-height: 44px; }
 .marca img { height: 26px; width: auto; }
 .menu { display: flex; gap: clamp(16px, 3vw, 32px); margin: 0; padding: 0; list-style: none; }
-.menu a { color: var(--tinta); text-decoration: none; font-weight: 500; font-size: 15px; }
+.menu a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 2px; color: var(--tinta); text-decoration: none; font-weight: 500; font-size: 15px; }
 .menu a:hover { color: var(--azul); }
 .menu a[aria-current="page"] { color: var(--azul); }
 
 /* ---------- Abertura ---------- */
 .abertura { padding: clamp(56px, 9vw, 120px) 0 clamp(40px, 6vw, 72px); }
+.abertura > .miolo { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .abertura h1 {
-  font: 400 clamp(34px, 5.4vw, 68px)/1.08 var(--display);
+  font: 400 clamp(34px, 4.4vw, 58px)/1.08 var(--display);
   letter-spacing: -0.025em;
   margin: 0;
   max-width: 17ch;
   text-wrap: balance;
 }
 .abertura p { margin: 28px 0 0; max-width: 58ch; color: var(--nevoa); font-size: 19px; line-height: 1.55; }
-.abertura .numeros { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 36px; padding: 0; list-style: none; font-size: 15px; color: var(--nevoa); }
-.abertura .numeros strong { color: var(--tinta); font-weight: 600; }
+
+/* As três janelas da abertura, em cascata. Só enfeite: aria-hidden no HTML. */
+.mosaico { position: relative; aspect-ratio: 6 / 5; }
+.mosaico .janela { position: absolute; width: 76%; }
+.mosaico .janela:nth-child(1) { top: 0; left: 0; }
+.mosaico .janela:nth-child(2) { top: 17%; left: 12%; }
+.mosaico .janela:nth-child(3) { top: 34%; left: 24%; }
+.mosaico .tela { aspect-ratio: 16 / 10; }
+.mosaico .tela img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 /* ---------- Seções ---------- */
 .secao { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--linha); }
@@ -80,26 +88,8 @@ a:hover { color: var(--azul-escuro); }
 }
 .secao .apoio { margin: 0 0 40px; color: var(--nevoa); max-width: 60ch; }
 
-/* ---------- Filtros ---------- */
-.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 36px; padding: 0; list-style: none; }
-.filtro {
-  appearance: none; cursor: pointer;
-  font: 500 15px/1 var(--texto);
-  color: var(--tinta);
-  background: var(--branco);
-  border: 1px solid var(--linha-forte);
-  border-radius: 999px;
-  padding: 10px 16px;
-  min-height: 44px;
-}
-.filtro span { color: var(--nevoa); font-weight: 400; margin-left: 4px; }
-.filtro:hover { border-color: var(--tinta); }
-.filtro[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
-.filtro[aria-pressed="true"] span { color: #C9D4E6; }
-
 /* ---------- Grade de projetos ---------- */
 .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 48px) clamp(20px, 2.4vw, 32px); margin: 0; padding: 0; list-style: none; }
-.grade > li[hidden] { display: none; }
 .projeto { display: block; color: inherit; text-decoration: none; }
 .projeto:hover { color: inherit; }
 .projeto:focus-visible { outline-offset: 6px; border-radius: var(--raio-janela); }
@@ -129,16 +119,10 @@ a:hover { color: var(--azul-escuro); }
 .janela .tela img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 /* ---------- Serviços ---------- */
-.servicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 5vw, 72px); margin: 0; }
-.servicos div { padding: 22px 0; border-top: 1px solid var(--linha); }
-.servicos dt { font: 500 18px/1.3 var(--display); margin: 0 0 6px; }
-.servicos dd { margin: 0; color: var(--nevoa); max-width: 46ch; }
-
-/* ---------- Quem faz ---------- */
-.dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); }
-.dupla h3 { font: 500 22px/1.2 var(--display); margin: 0 0 8px; }
-.dupla p { margin: 0; color: var(--nevoa); max-width: 50ch; }
-.dupla .conta { margin-top: 12px; color: var(--tinta); font-weight: 500; font-size: 15px; }
+.servicos { margin: 0; border-bottom: 1px solid var(--linha); }
+.servicos div { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 2.4fr); gap: 8px 32px; padding: 20px 0; border-top: 1px solid var(--linha); }
+.servicos dt { font: 500 18px/1.35 var(--display); margin: 0; }
+.servicos dd { margin: 0; color: var(--nevoa); max-width: 60ch; }
 
 /* ---------- Contato ---------- */
 .contato-lista { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -161,7 +145,7 @@ a:hover { color: var(--azul-escuro); }
 .rodape p { margin: 0; max-width: 70ch; }
 
 /* ---------- Página do projeto ---------- */
-.voltar { display: inline-block; margin: 32px 0 0; font-size: 15px; font-weight: 500; text-decoration: none; }
+.voltar { display: inline-flex; align-items: center; min-height: 44px; margin: 24px 0 0; font-size: 15px; font-weight: 500; text-decoration: none; }
 .cabeca { padding: 28px 0 36px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: end; }
 .cabeca h1 { font: 400 clamp(32px, 4.6vw, 56px)/1.08 var(--display); letter-spacing: -0.025em; margin: 0 0 16px; }
 .cabeca .descricao { margin: 0; font-size: 19px; line-height: 1.55; color: var(--nevoa); max-width: 60ch; }
@@ -169,17 +153,38 @@ a:hover { color: var(--azul-escuro); }
 .fichinha dt { color: var(--nevoa); }
 .fichinha dd { margin: 0; font-weight: 500; }
 
-.vitrine { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(20px, 3vw, 40px); align-items: start; }
+.vitrine { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(20px, 3vw, 40px); align-items: start; }
 .vitrine figure { margin: 0; }
-.vitrine figcaption { margin-top: 12px; font-size: 14px; color: var(--nevoa); }
-.rolagem { overflow-y: auto; overflow-x: hidden; background: var(--papel); scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent; }
-.computador .rolagem { height: min(74vh, 780px); }
-.celular .janela { border-radius: 36px; padding: 10px; background: var(--tinta); border-color: var(--tinta); }
-.celular .rolagem { height: min(74vh - 20px, 600px); border-radius: 27px; background: var(--branco); }
-.celular .barra { display: none; }
-.abrir { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.vitrine figcaption { margin: 0 0 10px; font-size: 15px; font-weight: 500; }
+.vitrine .nota { display: none; margin: 12px 0 0; font-size: 14px; color: var(--nevoa); }
+.vitrine .nota.sempre, .vitrine .janela.cortada + .nota { display: block; }
+.vitrine .janela { position: relative; }
+.vitrine .janela.cortada::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 140px; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--branco));
+}
+/* Na tela larga, o celular nunca passa da altura do retrato do computador ao lado: o resto fica no site. */
+@media (min-width: 1021px) {
+  .vitrine { align-items: stretch; }
+  .vitrine .celular { contain: size; display: flex; flex-direction: column; }
+  .vitrine .celular .janela { flex: 1 1 auto; min-height: 0; }
+}
+.vitrine .janela { overflow: clip; }
+.vitrine .janela img { width: 100%; height: auto; background: var(--papel); }
+/* A barra com o endereço acompanha a rolagem da página: o link para o site original fica sempre à mão. */
+.vitrine .barra { position: sticky; top: 0; z-index: 2; min-height: 44px; }
+.celular .janela { border-radius: 20px; }
+.abrir { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .abrir svg { width: 12px; height: 12px; }
-.expandir { display: none; }
+.vistas { display: flex; gap: 8px; margin: 0 0 4px; }
+.vistas[hidden] { display: none; }
+.vista {
+  appearance: none; cursor: pointer; min-height: 44px; padding: 10px 18px;
+  font: 500 15px/1 var(--texto); color: var(--tinta); background: var(--branco);
+  border: 1px solid var(--linha-forte); border-radius: 999px;
+}
+.vista:hover { border-color: var(--tinta); }
+.vista[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 
 .vizinhos { display: flex; justify-content: space-between; gap: 24px; padding: 48px 0 72px; margin-top: 56px; border-top: 1px solid var(--linha); }
 .vizinhos a { text-decoration: none; color: var(--tinta); max-width: 45%; }
@@ -189,31 +194,26 @@ a:hover { color: var(--azul-escuro); }
 .vizinhos a:hover strong { color: var(--azul); }
 
 /* ---------- Telas menores ---------- */
+@media (min-width: 1021px) { .vistas { display: none !important; } }
 @media (max-width: 1020px) {
+  .abertura > .miolo { grid-template-columns: minmax(0, 1fr); }
+  .mosaico { max-width: 560px; width: 100%; }
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vitrine { grid-template-columns: minmax(0, 1fr); }
-  .celular { order: -1; max-width: 320px; margin-inline: auto; width: 100%; }
+  .vitrine[data-vista="celular"] .computador, .vitrine[data-vista="computador"] .celular { display: none; }
+  /* Com os botões Celular e Computador, o título de cada retrato repete o botão: fica só para leitor de tela. */
+  .vitrine[data-vista] figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .celular { max-width: 420px; width: 100%; margin-inline: auto; }
   .cabeca { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
   body { font-size: 16px; }
   .grade { grid-template-columns: minmax(0, 1fr); }
-  .servicos, .dupla { grid-template-columns: minmax(0, 1fr); }
+  .servicos div { grid-template-columns: minmax(0, 1fr); }
   .topo .miolo { min-height: 64px; }
   .marca img { height: 22px; }
   .menu { gap: 16px; }
   .menu li:not(.fica) { display: none; }
-  /* No celular, rolagem dentro de rolagem prende o dedo: o retrato do computador fica recortado e abre com o botão. */
-  .computador .rolagem { height: auto; max-height: 440px; overflow: hidden; }
-  .computador.aberta .rolagem { max-height: none; }
-  .expandir {
-    display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 10px 16px;
-    font: 500 15px/1 var(--texto); color: var(--tinta); background: var(--branco);
-    border: 1px solid var(--linha-forte); border-radius: 999px; cursor: pointer;
-  }
-  .celular { max-width: 236px; }
-  .dica-rolar { display: none; }
-  .celular .rolagem { height: 440px; }
   .vizinhos { flex-direction: column; }
   .vizinhos a { max-width: none; }
 }
@@ -223,3 +223,4 @@ a:hover { color: var(--azul-escuro); }
 }
 
 .so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+main { flex: 1 0 auto; }
