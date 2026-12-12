@@ -25,15 +25,16 @@
     });
   }
 
-  // Roda de projetos: giram sozinhos em volta do título, giram mais com a rolagem e podem ser arrastados.
+  // Roda de projetos: giram sozinhos, devagar, em volta do título, e podem ser arrastados.
   // O site que está na frente pinta o fundo da página com a sua cor.
   const roda = document.querySelector('.roda');
   if (roda && anima) {
     const itens = [...roda.querySelectorAll('.peca')];
     const pausaRoda = document.querySelector('.pausa-roda');
-    const POR_SEGUNDO = 360 / 52;
-    let angulo = 0, vel = 0, alvo = null, parada = false, sobre = false, visivel = false, rodando = false;
-    let ultimo = 0, ultimoY = scrollY, arrasto = null, acabouDeArrastar = false, frenteAtual = null, luzLigada = false;
+    const POR_SEGUNDO = 360 / 52; // uma volta a cada 52 segundos
+    const SENSIBILIDADE = 0.2; // graus por pixel arrastado
+    let angulo = 0, vel = 0, giro = 0, alvo = null, parada = false, sobre = false, visivel = false, rodando = false;
+    let ultimo = 0, arrasto = null, acabouDeArrastar = false, frenteAtual = null, luzLigada = false;
     let g = {};
 
     const medirRoda = () => {
@@ -73,12 +74,21 @@
     const tique = (agora) => {
       const dt = Math.min(0.05, (agora - (ultimo || agora)) / 1000);
       ultimo = agora;
+      // O giro sozinho acelera e freia aos poucos (ao parar com o mouse em cima, ao pausar, ao arrastar).
+      const giroAlvo = parada || sobre || arrasto || alvo !== null ? 0 : POR_SEGUNDO;
+      giro += (giroAlvo - giro) * Math.min(1, dt * 2.5);
       if (alvo !== null) {
         angulo += ((((alvo - angulo) % 360) + 540) % 360 - 180) * Math.min(1, dt * 6);
-      } else if (!arrasto) {
-        if (Math.abs(vel) > 0.5) { angulo += vel * dt; vel *= 0.04 ** dt; } else vel = 0;
-        if (!parada && !sobre) angulo += POR_SEGUNDO * dt;
+      } else if (arrasto?.moveu) {
+        // A roda segue o dedo com um pequeno atraso, sem tranco.
+        angulo += (arrasto.alvo - angulo) * Math.min(1, dt * 12);
+      } else {
+        // Depois de soltar, continua no embalo e vai freando devagar.
+        angulo += vel * dt;
+        vel *= 0.18 ** dt;
+        if (Math.abs(vel) < 0.3) vel = 0;
       }
+      angulo += giro * dt;
       desenhar();
       if (visivel) requestAnimationFrame(tique);
       else { rodando = false; ultimo = 0; }
@@ -86,31 +96,39 @@
     const liga = () => { if (!rodando) { rodando = true; requestAnimationFrame(tique); } };
 
     new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) liga(); }).observe(roda);
-    addEventListener('scroll', () => { if (visivel) angulo += (scrollY - ultimoY) * 0.12; ultimoY = scrollY; }, { passive: true });
     addEventListener('resize', () => { medirRoda(); desenhar(); });
 
     // Arrastar para girar (na horizontal; na vertical a página rola normalmente).
     roda.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      arrasto = { x: e.clientX, a: angulo, moveu: false, ultX: e.clientX, ultT: performance.now(), id: e.pointerId };
-      vel = 0;
+      arrasto = { x: e.clientX, a: angulo, alvo: angulo, moveu: false, ultX: e.clientX, ultT: performance.now(), v: 0, id: e.pointerId };
     });
     roda.addEventListener('pointermove', (e) => {
       if (!arrasto || e.pointerId !== arrasto.id) return;
       const dx = e.clientX - arrasto.x;
-      if (!arrasto.moveu && Math.abs(dx) > 6) { arrasto.moveu = true; roda.setPointerCapture(e.pointerId); roda.classList.add('arrastando'); }
+      if (!arrasto.moveu && Math.abs(dx) > 6) {
+        arrasto.moveu = true;
+        arrasto.x = e.clientX; arrasto.a = angulo; arrasto.alvo = angulo; // começa de onde está, sem salto
+        vel = 0;
+        roda.setPointerCapture(e.pointerId);
+        roda.classList.add('arrastando');
+        return;
+      }
       if (arrasto.moveu) {
         const agora = performance.now();
-        vel = ((e.clientX - arrasto.ultX) * 0.25) / Math.max(0.008, (agora - arrasto.ultT) / 1000);
+        const passo = Math.max(0.008, (agora - arrasto.ultT) / 1000);
+        // Velocidade média dos últimos movimentos: um tranco no fim não vira um giro maluco.
+        arrasto.v = arrasto.v * 0.75 + (((e.clientX - arrasto.ultX) * SENSIBILIDADE) / passo) * 0.25;
         arrasto.ultX = e.clientX; arrasto.ultT = agora;
-        angulo = arrasto.a + dx * 0.25;
+        arrasto.alvo = arrasto.a + (e.clientX - arrasto.x) * SENSIBILIDADE;
       }
     });
     const solta = () => {
       if (!arrasto) return;
       acabouDeArrastar = arrasto.moveu;
-      if (!arrasto.moveu) vel = 0;
-      vel = Math.max(-400, Math.min(400, vel));
+      // Segurou parado antes de soltar: sem embalo.
+      const parouAntes = performance.now() - arrasto.ultT > 90;
+      vel = arrasto.moveu && !parouAntes ? Math.max(-180, Math.min(180, arrasto.v)) : 0;
       arrasto = null;
       roda.classList.remove('arrastando');
     };
